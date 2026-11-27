@@ -1,0 +1,36 @@
+/* ==========================================================================
+   MDGI Builder — Print / Browser Save-as-PDF Stylesheet
+   ========================================================================== */
+@page {
+  size: letter;
+  margin: 0.75in 0.85in;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  html, body, .app-shell, .app-workspace, .app-preview-pane, .preview-scroll, .preview-stage {
+    height: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    transform: none !important;
+  }
+
+  .mdgi-page {
+    width: auto !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  .mdgi-attachment-page,
+  .mdgi-break-page {
+    page-break-before: always;
+    break-before: page;
+  }
+}

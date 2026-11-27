@@ -1,0 +1,342 @@
+/**
+ * MDGI Builder — Main UI Controller
+ */
+(function (global) {
+  'use strict';
+
+  var MB = global.MDGIBuilder = global.MDGIBuilder || {};
+
+  var state = {
+    doc: null,
+    activeSection: 'metadata',
+    dirty: false,
+    reviewFilter: 'all',
+    lastReview: null
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function showToast(msg) {
+    var c = $('toastContainer');
+    if (!c) return;
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    c.appendChild(el);
+    setTimeout(function () {
+      if (el.parentNode) el.parentNode.removeChild(el);
+    }, 3200);
+  }
+
+  function updateStatusPill() {
+    var txt = $('draftStatusText');
+    if (txt) txt.textContent = state.dirty ? 'Unsaved edits' : 'Saved';
+  }
+
+  function renderOutline() {
+    var nav = $('outlineNav');
+    if (!nav || !state.doc) return;
+    var items = [
+      { id: 'metadata', label: 'Page 1 Masthead & Admin' }
+    ];
+    (state.doc.chapters || []).forEach(function (ch, idx) {
+      items.push({ id: 'chapter:' + ch.id, label: 'Chapter ' + (idx + 1) + ' — ' + (ch.title || 'Untitled') });
+    });
+    items.push({ id: 'attachment1', label: 'Attachment 1 — Glossary & Refs' });
+    (state.doc.attachments || []).forEach(function (att, idx) {
+      items.push({ id: 'attachment:' + att.id, label: 'Attachment ' + (idx + 2) + ' — ' + (att.title || 'Untitled') });
+    });
+
+    nav.innerHTML = items.map(function (it) {
+      var active = state.activeSection === it.id ? ' is-active' : '';
+      return '<button type="button" class="outline-item' + active + '" data-sec="' + it.id + '">' + it.label.replace(/</g, '&lt;') + '</button>';
+    }).join('') +
+    '<div style="padding:8px 10px;"><button type="button" class="btn btn-ghost btn-xs" id="btnAddAttachmentQuick">+ Add Attachment</button></div>';
+
+    nav.querySelectorAll('[data-sec]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        selectSection(btn.getAttribute('data-sec'));
+      });
+    });
+
+    var btnAddAtt = $('btnAddAttachmentQuick');
+    if (btnAddAtt) {
+      btnAddAtt.addEventListener('click', function () {
+        var newAtt = { id: MB.Schema.uid('att'), title: 'NEW ATTACHMENT', markdown: '- ' };
+        state.doc.attachments.push(newAtt);
+        onDocChanged();
+        selectSection('attachment:' + newAtt.id);
+      });
+    }
+  }
+
+  function selectSection(secId) {
+    state.activeSection = secId;
+    renderOutline();
+    MB.Editor.renderEditor($('editorMain'), state.doc, state.activeSection, onDocChanged, selectSection);
+  }
+
+  function refreshPreviewAndReview() {
+    var res = MB.Renderer.renderPreview($('previewStage'), state.doc);
+    var approxEl = $('previewApproxPages');
+    if (approxEl) approxEl.textContent = '~' + res.approxPages + ' pages (approx.)';
+
+    var rev = MB.Rules.evaluate(state.doc);
+    state.lastReview = rev;
+    var badges = $('topbarReviewBadges');
+    if (badges) {
+      badges.innerHTML =
+        (rev.counts.error ? '<span class="badge-err">' + rev.counts.error + 'E</span>' : '') +
+        (rev.counts.warning ? '<span class="badge-warn">' + rev.counts.warning + 'W</span>' : '') +
+        (rev.counts.question ? '<span class="badge-q">' + rev.counts.question + 'Q</span>' : '');
+    }
+    renderReviewDrawer();
+  }
+
+  function renderReviewDrawer() {
+    var list = $('reviewFindingsList');
+    var meta = $('reviewRegistryMeta');
+    if (!list || !state.lastReview) return;
+    if (meta) meta.textContent = state.lastReview.registryVersion;
+    var filtered = state.lastReview.findings.filter(function (f) {
+      return state.reviewFilter === 'all' || f.severity === state.reviewFilter;
+    });
+    if (!filtered.length) {
+      list.innerHTML = '<div class="review-empty">No findings for this filter.</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(function (f) {
+      return '<div class="review-item review-' + f.severity + '">' +
+        '<strong>[' + f.severity.toUpperCase() + ']</strong> ' + f.message.replace(/</g, '&lt;') +
+        ' <span class="review-ref">(' + f.reference + ')</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function onDocChanged() {
+    state.dirty = true;
+    updateStatusPill();
+    MB.Storage.saveLocalRecovery(state.doc);
+    renderOutline();
+    refreshPreviewAndReview();
+  }
+
+  function openModal(title, bodyHtml, footerHtml) {
+    $('modalTitle').textContent = title;
+    $('modalBody').innerHTML = bodyHtml;
+    $('modalFooter').innerHTML = footerHtml || '<button type="button" class="btn btn-primary" id="btnModalOk">Close</button>';
+    $('modalBackdrop').hidden = false;
+    var ok = $('btnModalOk');
+    if (ok) ok.addEventListener('click', closeModal);
+  }
+
+  function closeModal() {
+    $('modalBackdrop').hidden = true;
+  }
+
+  function bindEvents() {
+    $('btnCloseModal').addEventListener('click', closeModal);
+    $('modalBackdrop').addEventListener('click', function (e) {
+      if (e.target === $('modalBackdrop')) closeModal();
+    });
+
+    $('btnAddChapterQuick').addEventListener('click', function () {
+      var ch = { id: MB.Schema.uid('ch'), title: 'NEW CHAPTER', markdown: '- **Heading.** ' };
+      state.doc.chapters.push(ch);
+      onDocChanged();
+      selectSection('chapter:' + ch.id);
+    });
+
+    $('btnNew').addEventListener('click', function () {
+      openModal(
+        'New MDGI Draft',
+        '<p>Choose a starting point for your Medical Group Instruction:</p>',
+        '<button type="button" class="btn btn-secondary" id="btnStartBlank">Blank Placeholder MDGI</button>' +
+        '<button type="button" class="btn btn-primary" id="btnStartSample">Load Sample 44-101 MDGI</button>'
+      );
+      $('btnStartBlank').addEventListener('click', function () {
+        state.doc = MB.Schema.createBlankDraft();
+        state.dirty = false;
+        closeModal();
+        selectSection('metadata');
+        refreshPreviewAndReview();
+        showToast('Started new blank placeholder MDGI.');
+      });
+      $('btnStartSample').addEventListener('click', function () {
+        state.doc = MB.Fixtures.getSampleMdgi();
+        state.dirty = false;
+        closeModal();
+        selectSection('metadata');
+        refreshPreviewAndReview();
+        showToast('Loaded sample MDGI 44-101.');
+      });
+    });
+
+    $('btnSaveDraft').addEventListener('click', function () {
+      var fname = MB.Schema.buildSuggestedFilename(state.doc, 'mdgi.json');
+      MB.Storage.saveJsonDraft(state.doc, fname);
+      state.dirty = false;
+      updateStatusPill();
+      showToast('Saved ' + fname);
+    });
+
+    $('btnSaveCopy').addEventListener('click', function () {
+      var ts = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      var fname = MB.Schema.buildSuggestedFilename(state.doc, ts + '.mdgi.json');
+      MB.Storage.saveJsonDraft(state.doc, fname);
+      showToast('Saved copy ' + fname);
+    });
+
+    $('btnOpenImport').addEventListener('click', function () {
+      openModal(
+        'Open Draft or Import AI JSON',
+        '<div class="form-field"><label><strong>Option 1:</strong> Open a local file (<code>.mdgi.json</code>, <code>.docx</code>, <code>.txt</code>, <code>.md</code>)</label>' +
+          '<button type="button" class="btn btn-secondary" id="btnChooseImportFile">Choose File...</button></div>' +
+        '<div class="form-field" style="margin-top:12px;"><label><strong>Option 2:</strong> Paste AI Prompt JSON Output (markdown code fences are stripped automatically)</label>' +
+          '<textarea id="pasteAiJsonInput" rows="8" style="width:100%;font-family:monospace;font-size:12px;" placeholder="Paste JSON output from your AI tool here..."></textarea></div>',
+        '<button type="button" class="btn btn-ghost" id="btnModalOk">Cancel</button>' +
+        '<button type="button" class="btn btn-primary" id="btnImportPastedJson">Import Pasted JSON</button>'
+      );
+      $('btnChooseImportFile').addEventListener('click', function () {
+        closeModal();
+        $('hiddenImportFileInput').click();
+      });
+      $('btnImportPastedJson').addEventListener('click', function () {
+        var raw = $('pasteAiJsonInput').value;
+        var res = MB.Importers.importJsonString(raw);
+        if (!res.ok) {
+          showToast(res.error || 'Invalid JSON.');
+          return;
+        }
+        state.doc = res.doc;
+        state.dirty = true;
+        closeModal();
+        selectSection('metadata');
+        refreshPreviewAndReview();
+        showToast('Imported AI JSON draft.');
+      });
+    });
+
+    $('hiddenImportFileInput').addEventListener('change', function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      MB.Importers.importFile(file).then(function (res) {
+        if (!res.ok) {
+          showToast(res.error || 'Import failed.');
+          return;
+        }
+        state.doc = res.doc;
+        state.dirty = false;
+        selectSection('metadata');
+        refreshPreviewAndReview();
+        showToast('Imported ' + file.name);
+      });
+      e.target.value = '';
+    });
+
+    $('btnAiPrompt').addEventListener('click', function () {
+      var promptText = MB.AiPrompt.buildDraftingPrompt();
+      openModal(
+        'AI Drafting Prompt (HOI 90-2 / MDGI)',
+        '<textarea id="aiPromptTa" rows="10" style="width:100%;font-family:monospace;font-size:12px;">' + promptText.replace(/</g, '&lt;') + '</textarea>',
+        '<button type="button" class="btn btn-primary" id="btnCopyAiPrompt">Copy Prompt</button><button type="button" class="btn btn-ghost" id="btnModalOk">Close</button>'
+      );
+      $('btnCopyAiPrompt').addEventListener('click', function () {
+        MB.Storage.copyTextToClipboard(promptText).then(function () {
+          showToast('AI prompt copied to clipboard.');
+        });
+      });
+    });
+
+    $('btnReview').addEventListener('click', function () {
+      $('reviewDrawer').hidden = !$('reviewDrawer').hidden;
+    });
+    $('btnCloseReview').addEventListener('click', function () {
+      $('reviewDrawer').hidden = true;
+    });
+    document.querySelectorAll('.filter-chip').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.filter-chip').forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        state.reviewFilter = btn.getAttribute('data-filter');
+        renderReviewDrawer();
+      });
+    });
+
+    $('btnExport').addEventListener('click', function () {
+      openModal(
+        'Export Medical Group Instruction',
+        '<p>Export an editable Microsoft Word (<code>.docx</code>) file formatted per HOI 90-2 / DAFMAN 90-161, or print directly from your browser.</p>',
+        '<button type="button" class="btn btn-secondary" id="btnExportPrint">Browser Print / PDF</button>' +
+        '<button type="button" class="btn btn-primary" id="btnExportDocx">Download Word (.docx)</button>'
+      );
+      $('btnExportPrint').addEventListener('click', function () {
+        closeModal();
+        global.print();
+      });
+      $('btnExportDocx').addEventListener('click', function () {
+        var fname = MB.Schema.buildSuggestedFilename(state.doc, 'docx');
+        MB.DocxExport.exportDocxBlob(state.doc).then(function (blob) {
+          MB.Storage.triggerBlobDownload(blob, fname);
+          closeModal();
+          showToast('Exported ' + fname);
+        }).catch(function (err) {
+          showToast('Export failed: ' + err.message);
+        });
+      });
+    });
+
+    $('previewZoomSelect').addEventListener('change', function (e) {
+      var val = parseFloat(e.target.value) || 0.92;
+      $('previewStage').style.transform = 'scale(' + val + ')';
+      $('previewStage').style.transformOrigin = 'top center';
+    });
+
+    document.querySelectorAll('.pane-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        var pane = tab.getAttribute('data-pane');
+        $('appWorkspace').setAttribute('data-active-pane', pane);
+        document.querySelectorAll('.pane-tab').forEach(function (t) {
+          t.classList.toggle('is-active', t === tab);
+          t.setAttribute('aria-selected', t === tab ? 'true' : 'false');
+        });
+      });
+    });
+
+    global.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        $('btnSaveDraft').click();
+      }
+    });
+  }
+
+  function init() {
+    state.doc = MB.Schema.createBlankDraft();
+    bindEvents();
+
+    var rec = MB.Storage.loadLocalRecovery();
+    if (rec && rec.doc) {
+      $('recoveryTimeText').textContent = rec.savedAt ? new Date(rec.savedAt).toLocaleString() : 'recently';
+      $('recoveryBanner').hidden = false;
+      $('btnRestoreRecovery').addEventListener('click', function () {
+        state.doc = rec.doc;
+        $('recoveryBanner').hidden = true;
+        selectSection('metadata');
+        refreshPreviewAndReview();
+        showToast('Restored local browser recovery.');
+      });
+      $('btnDismissRecovery').addEventListener('click', function () {
+        MB.Storage.clearLocalRecovery();
+        $('recoveryBanner').hidden = true;
+      });
+    }
+
+    selectSection('metadata');
+    refreshPreviewAndReview();
+    $('previewStage').style.transform = 'scale(0.92)';
+    $('previewStage').style.transformOrigin = 'top center';
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})(window);

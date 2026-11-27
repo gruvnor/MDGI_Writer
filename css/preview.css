@@ -1,0 +1,477 @@
+/* ==========================================================================
+   MDGI Builder — DAF / HOI 90-2 Document Preview Stylesheet
+   ========================================================================== */
+
+.topbar-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  background: #1e4470;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editor-card {
+  background: #ffffff;
+  border: 1px solid #d5dde7;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.editor-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.editor-card-header h3 {
+  margin: 0;
+  font-size: 15px;
+  color: #0f2238;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.form-field-full {
+  grid-column: 1 / -1;
+}
+
+.form-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4a5b70;
+}
+
+.form-field input[type="text"],
+.form-field input[type="date"],
+.form-field textarea,
+.form-field select {
+  width: 100%;
+  padding: 7px 10px;
+  border: 1px solid #b6c4d4;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #142030;
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.para-editor-row {
+  border: 1px solid #d5dde7;
+  border-radius: 6px;
+  padding: 10px;
+  margin-bottom: 10px;
+  background: #f7f9fc;
+}
+
+.para-editor-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.para-num-badge {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 3px 7px;
+  border-radius: 4px;
+  background: #e7eff8;
+  color: #163252;
+  min-width: 48px;
+  text-align: center;
+}
+
+.para-level-select {
+  padding: 4px 6px;
+  border: 1px solid #b6c4d4;
+  border-radius: 4px;
+  background: #ffffff;
+  font-size: 12px;
+}
+
+.para-heading-input {
+  flex: 1;
+  padding: 4px 8px;
+  border: 1px solid #b6c4d4;
+  border-radius: 4px;
+  background: #ffffff;
+}
+
+.para-text-area {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid #b6c4d4;
+  border-radius: 4px;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.sub-list-block {
+  margin-bottom: 14px;
+}
+
+.sub-list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.sub-list-header h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #163252;
+}
+
+.inline-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.inline-row input {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid #b6c4d4;
+  border-radius: 4px;
+}
+
+.inline-row input.w-35 {
+  flex: 0 0 34%;
+}
+
+.btn-danger-text {
+  color: #b42318;
+}
+
+/* ==========================================================================
+   Live Document Preview (8.5" x 11" Times New Roman DAF Layout)
+   ========================================================================== */
+.mdgi-page {
+  width: 8.5in;
+  min-height: 11in;
+  margin: 0 auto 24px auto;
+  padding: 0.75in 0.85in;
+  background: #ffffff;
+  color: #000000;
+  font-family: "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.3;
+  box-shadow: 0 4px 18px rgba(15, 34, 56, 0.14);
+  text-align: left;
+}
+
+.mdgi-masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 10px;
+}
+
+.mdgi-masthead-left {
+  flex: 0 0 44%;
+  font-size: 10pt;
+  font-weight: 700;
+  text-align: left;
+}
+
+.mdgi-af-seal {
+  display: block;
+  width: 1.05in;
+  height: 1.05in;
+  object-fit: contain;
+  margin: 8px 0 0 0;
+}
+
+.md-hint {
+  font-size: 12px;
+  color: #4a5b70;
+  margin-bottom: 8px;
+}
+
+.md-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #f2f6fb;
+  border: 1px solid #d5dde7;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+
+.md-editor-area {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #b6c4d4;
+  border-radius: 0 0 6px 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  background: #ffffff;
+  color: #142030;
+}
+
+.mdgi-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0 12px 0;
+  font-size: 10pt;
+}
+
+.mdgi-table th,
+.mdgi-table td {
+  border: 1px solid #000000;
+  padding: 4px 7px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.mdgi-table th {
+  font-weight: 700;
+  background: #f3f4f6;
+}
+
+.mdgi-figure {
+  margin: 12px 0 14px 0;
+  text-align: center;
+}
+
+.mdgi-figure img {
+  max-width: 100%;
+  max-height: 4.5in;
+  object-fit: contain;
+}
+
+.mdgi-figure-caption {
+  font-size: 10pt;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.mdgi-md-heading {
+  font-size: 10.5pt;
+  font-weight: 700;
+  margin: 10px 0 4px 0;
+}
+
+.mdgi-masthead-right {
+  flex: 1;
+  text-align: right;
+}
+
+.mdgi-desig {
+  font-size: 11pt;
+  font-weight: 700;
+}
+
+.mdgi-date {
+  font-size: 10.5pt;
+  margin-bottom: 8px;
+}
+
+.mdgi-category {
+  font-size: 10.5pt;
+  font-style: italic;
+}
+
+.mdgi-title {
+  font-size: 11.5pt;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.mdgi-compliance-banner {
+  text-align: center;
+  font-weight: 700;
+  font-size: 10.5pt;
+  padding: 6px 0;
+  border-bottom: 1.5px solid #000000;
+  letter-spacing: 0.02em;
+}
+
+.mdgi-admin-block {
+  font-size: 9.5pt;
+  padding: 8px 0;
+  border-bottom: 1.5px solid #000000;
+}
+
+.mdgi-admin-row {
+  margin-bottom: 4px;
+}
+
+.mdgi-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid #000000;
+}
+
+.mdgi-boilerplate {
+  font-size: 10pt;
+  margin: 10px 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #000000;
+}
+
+.mdgi-boilerplate p {
+  margin: 0;
+}
+
+.mdgi-summary-changes {
+  font-size: 10pt;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 1px solid #000000;
+}
+
+.mdgi-summary-changes p {
+  margin: 4px 0 0 0;
+}
+
+.mdgi-toc {
+  margin: 12px 0;
+  padding: 8px 0;
+  border-bottom: 1px solid #000000;
+  font-size: 10pt;
+}
+
+.mdgi-toc h4 {
+  margin: 0 0 6px 0;
+  text-align: center;
+  font-size: 10.5pt;
+}
+
+.mdgi-toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0;
+}
+
+.mdgi-toc-sub {
+  padding-left: 0.25in;
+}
+
+.mdgi-toc-dots {
+  flex: 1;
+  border-bottom: 1px dotted #000000;
+  min-width: 16px;
+}
+
+.mdgi-toc-pg {
+  flex: 0 0 auto;
+}
+
+.mdgi-chapter {
+  margin-top: 14px;
+}
+
+.mdgi-chapter-title {
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 10px 0 0 0;
+}
+
+.mdgi-chapter-subtitle {
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 2px 0 8px 0;
+}
+
+.mdgi-para {
+  margin: 0 0 7px 0;
+}
+
+.mdgi-para-num {
+  font-weight: 700;
+}
+
+.mdgi-lvl-1 { padding-left: 0; }
+.mdgi-lvl-2 { padding-left: 0.25in; }
+.mdgi-lvl-3 { padding-left: 0.5in; }
+.mdgi-lvl-4 { padding-left: 0.75in; }
+
+.mdgi-signature-block {
+  margin-top: 32px;
+  margin-left: 48%;
+  font-size: 11pt;
+}
+
+.mdgi-sig-name {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.mdgi-running-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5pt;
+  padding-bottom: 4px;
+  margin-bottom: 14px;
+}
+
+.mdgi-att-title {
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 0;
+}
+
+.mdgi-att-subtitle {
+  text-align: center;
+  font-size: 11pt;
+  font-weight: 700;
+  margin: 2px 0 12px 0;
+}
+
+.mdgi-att-block {
+  margin-bottom: 12px;
+}
+
+.mdgi-att-block h4 {
+  margin: 0 0 4px 0;
+  font-size: 10.5pt;
+  font-weight: 700;
+}
+
+.mdgi-att-item {
+  margin: 0 0 3px 0;
+  padding-left: 0.2in;
+  font-size: 10.5pt;
+}

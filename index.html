@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MDGI Builder — Medical Group Instruction Authoring Tool</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/preview.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- Top Application Bar -->
+    <header class="app-topbar no-print" role="banner">
+      <div class="topbar-brand">
+        <img class="topbar-seal" src="assets/af-seal.png" alt="USAF Seal">
+        <div class="topbar-title-group">
+          <div class="topbar-title">MDGI Builder</div>
+          <div class="topbar-subtitle">
+            <span class="profile-chip" id="topbarProfileChip">HOI 90-2 / DAFMAN 90-161</span>
+            <span class="status-pill" id="draftStatusPill" title="Tracks unsaved edits, browser recovery, and file downloads.">
+              <span class="status-dot"></span>
+              <span id="draftStatusText">New draft</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="topbar-actions" aria-label="Document actions">
+        <button type="button" class="btn btn-ghost" id="btnNew" title="Start a new blank placeholder draft or load the sample MDGI">New</button>
+        <button type="button" class="btn btn-ghost" id="btnOpenImport" title="Open .mdgi.json or import DOCX, text, or pasted JSON">Open / Import</button>
+        <div class="btn-split">
+          <button type="button" class="btn btn-secondary" id="btnSaveDraft" title="Download draft as .mdgi.json (Ctrl/Cmd+S)">Save Draft</button>
+          <button type="button" class="btn btn-secondary btn-icon-only" id="btnSaveCopy" title="Save a timestamped copy" aria-label="Save a Copy">Copy</button>
+        </div>
+        <button type="button" class="btn btn-ghost" id="btnAiPrompt" title="Generate a local AI drafting prompt for MDGI sections">AI Prompt</button>
+        <button type="button" class="btn btn-review" id="btnReview" title="Inspect HOI 90-2 / MDGI pre-publication compliance findings">
+          <span>Review</span>
+          <span class="review-badges" id="topbarReviewBadges"></span>
+        </button>
+        <button type="button" class="btn btn-primary" id="btnExport" title="Export editable Word (.docx) or Browser Print/PDF">Export</button>
+      </nav>
+    </header>
+
+    <!-- Local Recovery Banner -->
+    <div class="recovery-banner no-print" id="recoveryBanner" hidden>
+      <div class="recovery-banner-text">
+        <strong>Local browser recovery available</strong> (this browser only, saved <span id="recoveryTimeText"></span>).
+      </div>
+      <div class="recovery-banner-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btnRestoreRecovery">Restore Recovery</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnDismissRecovery">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Narrow-Screen Pane Switcher -->
+    <div class="mobile-pane-switch no-print" role="tablist" aria-label="Workspace view">
+      <button type="button" class="pane-tab" data-pane="outline" role="tab" aria-selected="false">Outline</button>
+      <button type="button" class="pane-tab is-active" data-pane="editor" role="tab" aria-selected="true">Editor</button>
+      <button type="button" class="pane-tab" data-pane="preview" role="tab" aria-selected="false">Preview</button>
+    </div>
+
+    <!-- Main 3-Pane Workspace -->
+    <div class="app-workspace" id="appWorkspace" data-active-pane="editor">
+      <!-- Left Pane: Outline -->
+      <aside class="app-outline-pane no-print" aria-label="Instruction outline">
+        <div class="pane-header">
+          <h2>Outline</h2>
+          <button type="button" class="btn btn-ghost btn-xs" id="btnAddChapterQuick" title="Add a new Chapter">+ Chapter</button>
+        </div>
+        <div class="outline-scroll" id="outlineNav"></div>
+        <div class="outline-footer">
+          <div class="onedrive-tip">
+            <strong>Offline-First:</strong> Save <code>.mdgi.json</code> drafts to your local or synced folder. Export <code>.docx</code> for final Word review.
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Pane: Focused Editor -->
+      <main class="app-editor-pane no-print" aria-label="Section editor">
+        <div class="editor-scroll" id="editorMain"></div>
+      </main>
+
+      <!-- Right Pane: Live Document Preview -->
+      <section class="app-preview-pane" aria-label="Live instruction preview">
+        <div class="preview-pane-header no-print">
+          <div class="preview-header-left">
+            <h2>Live Preview</h2>
+            <span class="approx-pill" id="previewApproxPages">~1 page (approx.)</span>
+          </div>
+          <div class="preview-header-right">
+            <label class="zoom-control">
+              <span class="sr-only">Preview zoom</span>
+              <select id="previewZoomSelect" aria-label="Preview zoom">
+                <option value="0.82">82%</option>
+                <option value="0.92" selected>92%</option>
+                <option value="1">100%</option>
+                <option value="1.12">112%</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="preview-scroll" id="previewScroll">
+          <div class="preview-stage" id="previewStage"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Persistent Review Findings Drawer -->
+    <section class="app-review-drawer no-print" id="reviewDrawer" aria-label="Review findings" hidden>
+      <div class="review-drawer-header">
+        <div class="review-drawer-title">
+          <h3>Pre-Publication Review (HOI 90-2 / DAFMAN 90-161)</h3>
+          <span class="review-meta-chip" id="reviewRegistryMeta"></span>
+        </div>
+        <div class="review-filters" role="group" aria-label="Filter findings by severity">
+          <button type="button" class="filter-chip is-active" data-filter="all">All</button>
+          <button type="button" class="filter-chip" data-filter="error">Errors</button>
+          <button type="button" class="filter-chip" data-filter="warning">Warnings</button>
+          <button type="button" class="filter-chip" data-filter="question">Questions</button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseReview" aria-label="Close review panel">Close</button>
+      </div>
+      <div class="review-disclaimer" id="reviewDisclaimer"></div>
+      <div class="review-list" id="reviewFindingsList"></div>
+    </section>
+  </div>
+
+  <!-- Modal Container -->
+  <div class="modal-backdrop no-print" id="modalBackdrop" hidden>
+    <div class="modal-dialog" id="modalDialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Dialog</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnCloseModal" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="hiddenImportFileInput" accept=".json,.mdgi.json,.docx,.txt,.md" hidden>
+  <input type="file" id="hiddenFigureFileInput" accept="image/png,image/jpeg" hidden>
+
+  <!-- Accessible Toast Notifications -->
+  <div class="toast-container no-print" id="toastContainer" role="status" aria-live="polite"></div>
+
+  <!-- Offline Scripts -->
+  <script defer src="vendor/jszip.min.js"></script>
+  <script defer src="assets/af-seal-data.js"></script>
+  <script defer src="js/schema.js"></script>
+  <script defer src="js/markdown.js"></script>
+  <script defer src="js/rules.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/editor.js"></script>
+  <script defer src="js/docx-export.js"></script>
+  <script defer src="js/importers.js"></script>
+  <script defer src="js/ai-prompt.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/sample-fixtures.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
