@@ -169,17 +169,27 @@
 
   function renderMetadataEditor(container, doc, onChange) {
     var m = doc.metadata;
+    var catOpts = (MB.Schema.FUNCTIONAL_CATEGORIES || []).map(function (c) {
+      var sel = m.category === c.label ? ' selected' : '';
+      return '<option value="' + esc(c.label) + '"' + sel + '>' + esc(c.series + ' — ' + c.label) + '</option>';
+    }).join('');
     container.innerHTML =
       '<div class="editor-card">' +
         '<div class="editor-card-header"><h3>Page 1 Masthead &amp; Administrative Block</h3></div>' +
         '<div class="form-grid">' +
           fieldInput('Command Authority', 'commandAuthority', m.commandAuthority, 'BY ORDER OF THE COMMANDER') +
           fieldInput('Unit Long Name (auto-replaces placeholders)', 'parentUnit', m.parentUnit, 'e.g., 6th Medical Group') +
-          fieldInput('Unit Short Name (auto-replaces placeholders)', 'unitCode', m.unitCode, 'e.g., 6 MDG') +
+          fieldInput('Unit Short Name (used in top-right & placeholders)', 'unitCode', m.unitCode, 'e.g., Kirtland MDG') +
           fieldInput('Series Number', 'seriesNumber', m.seriesNumber, '[44-XXX]') +
           '<div class="form-field"><label>Publication Date</label><input type="date" data-meta="date" value="' + esc(m.date) + '"></div>' +
-          fieldInput('Functional Category', 'category', m.category, 'Medical') +
+          '<div class="form-field"><label>Functional Category (DAFMAN 90-161 Table A2.1)</label><select data-meta="category">' + catOpts + '</select></div>' +
           '<div class="form-field form-field-full"><label>Instruction Title (displayed in ALL CAPS)</label><input type="text" data-meta="title" value="' + esc(m.title) + '"></div>' +
+          '<div class="form-field form-field-full"><label>Page 1 Emblem (defaults to USAF Seal; 1.05" &times; 1.05")</label>' +
+            '<div style="display:flex;gap:8px;align-items:center;">' +
+              '<button type="button" class="btn btn-secondary btn-sm" id="btnUploadSeal">Upload Unit Emblem (PNG/JPG)</button>' +
+              (doc.customSeal ? '<button type="button" class="btn btn-ghost btn-sm" id="btnResetSeal">Reset to AF Seal</button>' : '<span class="muted-note" style="font-size:12px;">Using default USAF Seal</span>') +
+            '</div>' +
+          '</div>' +
           '<div class="form-field form-field-full"><label class="checkbox-label"><input type="checkbox" data-meta-bool="complianceMandatory"' + (m.complianceMandatory ? ' checked' : '') + '> Include <strong>COMPLIANCE WITH THIS PUBLICATION IS MANDATORY</strong> banner</label></div>' +
           '<div class="form-field form-field-full"><label class="checkbox-label"><input type="checkbox" data-doc-bool="includeToc"' + (doc.includeToc ? ' checked' : '') + '> Include automatic Table of Contents (Chapters, Figures &amp; Attachments)</label></div>' +
         '</div>' +
@@ -209,11 +219,40 @@
       '</div>';
 
     container.querySelectorAll('[data-meta]').forEach(function (el) {
-      el.addEventListener('input', function () {
+      var evt = el.tagName === 'SELECT' ? 'change' : 'input';
+      el.addEventListener(evt, function () {
         doc.metadata[el.getAttribute('data-meta')] = el.value;
         onChange();
       });
     });
+    var btnUploadSeal = container.querySelector('#btnUploadSeal');
+    if (btnUploadSeal) {
+      btnUploadSeal.addEventListener('click', function () {
+        var inp = document.getElementById('hiddenSealFileInput');
+        if (!inp) return;
+        inp.onchange = function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function () {
+            doc.customSeal = reader.result;
+            onChange();
+            renderMetadataEditor(container, doc, onChange);
+          };
+          reader.readAsDataURL(file);
+          inp.value = '';
+        };
+        inp.click();
+      });
+    }
+    var btnResetSeal = container.querySelector('#btnResetSeal');
+    if (btnResetSeal) {
+      btnResetSeal.addEventListener('click', function () {
+        doc.customSeal = '';
+        onChange();
+        renderMetadataEditor(container, doc, onChange);
+      });
+    }
     container.querySelectorAll('[data-meta-bool]').forEach(function (el) {
       el.addEventListener('change', function () {
         doc.metadata[el.getAttribute('data-meta-bool')] = el.checked;

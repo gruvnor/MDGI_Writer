@@ -28,6 +28,23 @@
     }, 3200);
   }
 
+  function applyPreviewZoom() {
+    var sel = $('previewZoomSelect');
+    var stage = $('previewStage');
+    var scroll = $('previewScroll');
+    if (!sel || !stage || !scroll) return;
+    var val = sel.value;
+    var scale = 0.92;
+    if (val === 'fit') {
+      var avail = Math.max(320, scroll.clientWidth - 36);
+      scale = Math.min(1.25, Math.max(0.45, avail / 816));
+    } else {
+      scale = parseFloat(val) || 0.92;
+    }
+    stage.style.transform = 'scale(' + scale.toFixed(3) + ')';
+    stage.style.transformOrigin = 'top center';
+  }
+
   function updateStatusPill() {
     var txt = $('draftStatusText');
     if (txt) txt.textContent = state.dirty ? 'Unsaved edits' : 'Saved';
@@ -286,11 +303,8 @@
       });
     });
 
-    $('previewZoomSelect').addEventListener('change', function (e) {
-      var val = parseFloat(e.target.value) || 0.92;
-      $('previewStage').style.transform = 'scale(' + val + ')';
-      $('previewStage').style.transformOrigin = 'top center';
-    });
+    $('previewZoomSelect').addEventListener('change', applyPreviewZoom);
+    global.addEventListener('resize', applyPreviewZoom);
 
     document.querySelectorAll('.pane-tab').forEach(function (tab) {
       tab.addEventListener('click', function () {
@@ -334,8 +348,7 @@
 
     selectSection('metadata');
     refreshPreviewAndReview();
-    $('previewStage').style.transform = 'scale(0.92)';
-    $('previewStage').style.transformOrigin = 'top center';
+    applyPreviewZoom();
   }
 
   document.addEventListener('DOMContentLoaded', init);

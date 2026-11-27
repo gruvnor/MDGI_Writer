@@ -130,7 +130,7 @@
         out += para(run(figLabel, { bold: true, size: 20 }), { align: 'center', after: 120 });
       } else {
         var indent = isNumbered ? (((b.level || 1) - 1) * 360) : 280;
-        var runs = isNumbered && b.number ? run(b.number + ' ', { bold: true, size: 22 }) : '';
+        var runs = isNumbered && b.number ? run(b.number + ' ', { bold: false, size: 22 }) : '';
         runs += inlineRuns(b.text, res, isNumbered ? 22 : 21);
         out += para(runs, { indentLeft: indent, after: isNumbered ? 100 : 40 });
       }
@@ -168,7 +168,16 @@
     var fullDesig = MB.Schema.buildFullDesignator(m).toUpperCase();
     var shortDesig = MB.Schema.buildShortDesignator(m).toUpperCase();
     var displayDate = MB.Schema.formatDisplayDate(m.date);
-    var hasSeal = Boolean(MB.AF_SEAL_BASE64);
+    var sealBase64 = MB.AF_SEAL_BASE64 || '';
+    var sealExt = 'png';
+    if (doc.customSeal && typeof doc.customSeal === 'string') {
+      var sm = doc.customSeal.match(/^data:image\/(png|jpeg|jpg);base64,(.+)$/i);
+      if (sm) {
+        sealExt = sm[1].toLowerCase() === 'png' ? 'png' : 'jpeg';
+        sealBase64 = sm[2];
+      }
+    }
+    var hasSeal = Boolean(sealBase64);
 
     var mediaState = { figCount: 0, tocFigures: [], images: [], currentPage: 1 };
     var chList = doc.chapters || [];
@@ -190,13 +199,6 @@
         '<w:bookmarkEnd w:id="' + (bmId - 1) + '"/>';
       chaptersXml += para(run(res(ch.title || '').toUpperCase(), { bold: true, size: 22 }), { align: 'center', after: 120 });
       var blocks = MB.Markdown.assignChapterNumbers(chNum, MB.Markdown.parseBlocks(ch.markdown, { autoNumber: true }));
-      blocks.forEach(function (b, bIdx) {
-        if (b.type === 'para' && b.level === 1 && b.number) {
-          var pBm = 'bm_p_' + chNum + '_' + bIdx;
-          b._bm = pBm;
-          tocEntries.push({ isSub: true, label: b.number + ' ' + extractParaTocTitle(b.text, res), bm: pBm, page: pageNum });
-        }
-      });
       chaptersXml += renderBlocksXml(blocks, doc, res, mediaState, true);
     });
 
@@ -292,8 +294,8 @@
     var sectPr = '<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:footerReference w:type="default" r:id="rId2"/>' +
       '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1224" w:bottom="1080" w:left="1224" w:header="540" w:footer="540" w:gutter="0"/><w:titlePg/></w:sectPr>';
 
-    if (hasSeal) zip.file('word/media/af-seal.png', MB.AF_SEAL_BASE64, { base64: true });
-    var hasJpeg = false;
+    if (hasSeal) zip.file('word/media/af-seal.' + sealExt, sealBase64, { base64: true });
+    var hasJpeg = sealExt === 'jpeg';
     var relsExtra = '';
     mediaState.images.forEach(function (img) {
       if (img.ext === 'jpeg') hasJpeg = true;
@@ -328,7 +330,7 @@
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
         '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' +
         '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
-        (hasSeal ? '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/af-seal.png"/>' : '') +
+        (hasSeal ? '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/af-seal.' + sealExt + '"/>' : '') +
         relsExtra +
       '</Relationships>'
     );

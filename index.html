@@ -92,10 +92,11 @@
             <label class="zoom-control">
               <span class="sr-only">Preview zoom</span>
               <select id="previewZoomSelect" aria-label="Preview zoom">
-                <option value="0.82">82%</option>
-                <option value="0.92" selected>92%</option>
+                <option value="fit" selected>Fill Preview</option>
+                <option value="0.75">75%</option>
+                <option value="0.85">85%</option>
                 <option value="1">100%</option>
-                <option value="1.12">112%</option>
+                <option value="1.15">115%</option>
               </select>
             </label>
           </div>
@@ -141,6 +142,7 @@
   <!-- Hidden File Inputs -->
   <input type="file" id="hiddenImportFileInput" accept=".json,.mdgi.json,.docx,.txt,.md" hidden>
   <input type="file" id="hiddenFigureFileInput" accept="image/png,image/jpeg" hidden>
+  <input type="file" id="hiddenSealFileInput" accept="image/png,image/jpeg" hidden>
 
   <!-- Accessible Toast Notifications -->
   <div class="toast-container no-print" id="toastContainer" role="status" aria-live="polite"></div>

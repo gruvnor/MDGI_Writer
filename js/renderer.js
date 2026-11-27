@@ -78,7 +78,7 @@
     var fullDesig = MB.Schema.buildFullDesignator(m).toUpperCase();
     var shortDesig = MB.Schema.buildShortDesignator(m).toUpperCase();
     var displayDate = MB.Schema.formatDisplayDate(m.date);
-    var sealSrc = MB.AF_SEAL_DATA_URL || 'assets/af-seal.png';
+    var sealSrc = doc.customSeal || MB.AF_SEAL_DATA_URL || 'assets/af-seal.png';
 
     var figState = { count: 0, tocFigures: [], currentPage: 1 };
     var chList = doc.chapters || [];
@@ -100,11 +100,6 @@
       figState.currentPage = pageNum;
       var blocks = MB.Markdown.assignChapterNumbers(chNum, MB.Markdown.parseBlocks(ch.markdown, { autoNumber: true }));
       tocEntries.push({ kind: 'chapter', label: 'Chapter ' + chNum + '—' + res(ch.title || '').toUpperCase(), page: pageNum });
-      blocks.forEach(function (b) {
-        if (b.type === 'para' && b.level === 1 && b.number) {
-          tocEntries.push({ kind: 'sub', label: b.number + ' ' + extractParaTocTitle(b.text, res), page: pageNum });
-        }
-      });
       var isLast = idx === chList.length - 1;
       return (
         '<div class="mdgi-page mdgi-break-page">' +

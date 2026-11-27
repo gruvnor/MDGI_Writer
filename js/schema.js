@@ -58,14 +58,51 @@
     return unit + 'I' + num;
   }
 
+  var FUNCTIONAL_CATEGORIES = [
+    { series: '10', label: 'Operations' },
+    { series: '11', label: 'Flying Operations' },
+    { series: '13', label: 'Nuclear, Space, Missile, Command and Control' },
+    { series: '14', label: 'Intelligence' },
+    { series: '15', label: 'Weather' },
+    { series: '16', label: 'Operations Support' },
+    { series: '17', label: 'Cyberspace Operations' },
+    { series: '20', label: 'Logistics' },
+    { series: '21', label: 'Maintenance' },
+    { series: '23', label: 'Materiel Management' },
+    { series: '24', label: 'Transportation' },
+    { series: '25', label: 'Logistics Readiness' },
+    { series: '31', label: 'Security' },
+    { series: '32', label: 'Civil Engineering' },
+    { series: '33', label: 'Communications and Information' },
+    { series: '34', label: 'Services' },
+    { series: '35', label: 'Public Affairs' },
+    { series: '36', label: 'Personnel' },
+    { series: '38', label: 'Manpower and Organization' },
+    { series: '40', label: 'Medical Command' },
+    { series: '41', label: 'Health Services' },
+    { series: '44', label: 'Medical' },
+    { series: '46', label: 'Nursing' },
+    { series: '47', label: 'Dental' },
+    { series: '48', label: 'Aerospace Medicine' },
+    { series: '51', label: 'Law' },
+    { series: '52', label: 'Chaplain' },
+    { series: '60', label: 'Acquisition' },
+    { series: '61', label: 'Scientific/Research and Development' },
+    { series: '62', label: 'Developmental Engineering' },
+    { series: '63', label: 'Acquisition' },
+    { series: '64', label: 'Contracting' },
+    { series: '65', label: 'Financial Management' },
+    { series: '71', label: 'Special Investigations' },
+    { series: '84', label: 'History' },
+    { series: '90', label: 'Special Management' },
+    { series: '91', label: 'Safety' },
+    { series: '99', label: 'Test and Evaluation' }
+  ];
+
   function buildFullDesignator(meta) {
     var unit = String((meta && meta.unitCode) || '[XX MDG]').trim();
     var num = String((meta && meta.seriesNumber) || '[44-XXX]').trim();
-    var baseUnit = unit.replace(/\s*MDG\s*$/i, '').trim();
-    if (!baseUnit || baseUnit === unit) {
-      return unit + ' MEDICAL GROUP INSTRUCTION ' + num;
-    }
-    return baseUnit + ' MEDICAL GROUP INSTRUCTION ' + num;
+    return unit + ' INSTRUCTION ' + num;
   }
 
   function createBlankDraft() {
@@ -98,6 +135,7 @@
         signerTitle: '[Commander, XXth Medical Group]'
       },
       includeToc: true,
+      customSeal: '',
       figures: {},
       chapters: [
         {
@@ -260,6 +298,7 @@
         schemaVersion: 1,
         metadata: meta,
         includeToc: raw.includeToc !== undefined ? Boolean(raw.includeToc) : true,
+        customSeal: typeof raw.customSeal === 'string' ? raw.customSeal : '',
         figures: raw.figures && typeof raw.figures === 'object' ? raw.figures : {},
         chapters: chapters,
         attachment1: attachment1,
@@ -280,6 +319,7 @@
   }
 
   MB.Schema = {
+    FUNCTIONAL_CATEGORIES: FUNCTIONAL_CATEGORIES,
     uid: uid,
     stripLeadingNumber: stripLeadingNumber,
     resolvePlaceholders: resolvePlaceholders,
