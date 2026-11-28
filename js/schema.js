@@ -102,7 +102,7 @@
   function buildFullDesignator(meta) {
     var unit = String((meta && meta.unitCode) || '[XX MDG]').trim();
     var num = String((meta && meta.seriesNumber) || '[44-XXX]').trim();
-    return unit + ' INSTRUCTION ' + num;
+    return unit + ' ' + num;
   }
 
   function createBlankDraft() {
