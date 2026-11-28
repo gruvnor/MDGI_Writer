@@ -286,6 +286,23 @@
   margin: 10px 0 4px 0;
 }
 
+.outline-drag-handle {
+  display: inline-block;
+  margin-right: 6px;
+  color: #68788c;
+  cursor: grab;
+  user-select: none;
+}
+
+.outline-item.is-dragging {
+  opacity: 0.45;
+}
+
+.outline-item.is-drag-over {
+  border-top: 2px solid #1e4470;
+  background: #e7eff8;
+}
+
 .mdgi-masthead-right {
   flex: 1;
   text-align: right;

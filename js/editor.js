@@ -24,15 +24,106 @@
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
+  function wrapSelection(textarea, marker, placeholder) {
+    var start = textarea.selectionStart || 0;
+    var end = textarea.selectionEnd || 0;
+    var val = textarea.value;
+    var sel = val.slice(start, end);
+    var mLen = marker.length;
+    if (sel) {
+      if (sel.startsWith(marker) && sel.endsWith(marker) && sel.length >= mLen * 2) {
+        var unwrapped = sel.slice(mLen, sel.length - mLen);
+        textarea.value = val.slice(0, start) + unwrapped + val.slice(end);
+        textarea.selectionStart = start;
+        textarea.selectionEnd = start + unwrapped.length;
+      } else {
+        textarea.value = val.slice(0, start) + marker + sel + marker + val.slice(end);
+        textarea.selectionStart = start + mLen;
+        textarea.selectionEnd = end + mLen;
+      }
+    } else {
+      var text = placeholder || 'text';
+      textarea.value = val.slice(0, start) + marker + text + marker + val.slice(end);
+      textarea.selectionStart = start + mLen;
+      textarea.selectionEnd = start + mLen + text.length;
+    }
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  function indentSelectedLines(textarea, outdent) {
+    var val = textarea.value;
+    var start = textarea.selectionStart || 0;
+    var end = textarea.selectionEnd || 0;
+    var lineStart = val.lastIndexOf('\n', start - 1) + 1;
+    var lineEnd = val.indexOf('\n', end);
+    if (lineEnd === -1) lineEnd = val.length;
+    var block = val.slice(lineStart, lineEnd);
+    var lines = block.split('\n');
+    var updated = lines.map(function (ln) {
+      if (outdent) {
+        return ln.startsWith('  ') ? ln.slice(2) : (ln.startsWith('\t') ? ln.slice(1) : ln.replace(/^ /, ''));
+      }
+      // If plain text without a dash, prefix "- "; otherwise add 2 spaces (max 6 spaces = level 4)
+      if (!/^\s*-\s/.test(ln) && ln.trim()) return '- ' + ln.trim();
+      var lead = (ln.match(/^(\s*)/) || ['', ''])[1].length;
+      return lead < 6 ? '  ' + ln : ln;
+    }).join('\n');
+    textarea.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
+    textarea.selectionStart = lineStart;
+    textarea.selectionEnd = lineStart + updated.length;
+    textarea.focus();
+    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
   function bindMarkdownToolbar(container, textarea, doc, onChange) {
+    textarea.addEventListener('keydown', function (e) {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        indentSelectedLines(textarea, e.shiftKey);
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        wrapSelection(textarea, '**', 'bold text');
+        return;
+      }
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'i') {
+        e.preventDefault();
+        wrapSelection(textarea, '*', 'italic text');
+        return;
+      }
+      if (e.key === 'Enter' && !e.shiftKey) {
+        var pos = textarea.selectionStart || 0;
+        var val = textarea.value;
+        var lineStart = val.lastIndexOf('\n', pos - 1) + 1;
+        var curLine = val.slice(lineStart, pos);
+        var m = curLine.match(/^(\s*-\s+)(.*)$/);
+        if (m) {
+          e.preventDefault();
+          if (!m[2].trim()) {
+            // Empty bullet: clear it
+            textarea.value = val.slice(0, lineStart) + val.slice(pos);
+            textarea.selectionStart = textarea.selectionEnd = lineStart;
+          } else {
+            var insert = '\n' + m[1];
+            textarea.value = val.slice(0, pos) + insert + val.slice(textarea.selectionEnd || pos);
+            textarea.selectionStart = textarea.selectionEnd = pos + insert.length;
+          }
+          textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
+    });
+
     container.querySelectorAll('[data-md-insert]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var kind = btn.getAttribute('data-md-insert');
         if (kind === 'l1') insertAtCursor(textarea, '\n- **Heading.** ');
-        else if (kind === 'l2') insertAtCursor(textarea, '\n  - **Sub-heading.** ');
-        else if (kind === 'l3') insertAtCursor(textarea, '\n    - **Detail.** ');
-        else if (kind === 'bold') insertAtCursor(textarea, '**bold text**');
-        else if (kind === 'italic') insertAtCursor(textarea, '*italic text*');
+        else if (kind === 'indent') indentSelectedLines(textarea, false);
+        else if (kind === 'outdent') indentSelectedLines(textarea, true);
+        else if (kind === 'heading') insertAtCursor(textarea, '\n### ');
+        else if (kind === 'bold') wrapSelection(textarea, '**', 'bold text');
+        else if (kind === 'italic') wrapSelection(textarea, '*', 'italic text');
         else if (kind === 'table') {
           insertAtCursor(textarea, '\n\n| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Value 1 | Value 2 | Value 3 |\n');
         } else if (kind === 'image') {
@@ -63,14 +154,14 @@
     return (
       '<div class="md-toolbar">' +
         (showLevels
-          ? '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l1" title="Level 1 paragraph (-)">- Para</button>' +
-            '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l2" title="Level 2 sub-paragraph (  -)">-- Sub</button>' +
-            '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l3" title="Level 3 detail (    -)">--- Detail</button>'
-          : '') +
-        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="bold"><strong>B</strong></button>' +
-        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="italic"><em>I</em></button>' +
-        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="table">+ Table</button>' +
-        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="image">+ Image (Figure)</button>' +
+          ? '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l1" title="Add numbered paragraph (-)">+ Para</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="indent" title="Indent level (Tab)">&#8594; Indent</button>' +
+            '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="outdent" title="Outdent level (Shift+Tab)">&#8592; Outdent</button>'
+          : '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="heading" title="Add section heading (###)">H3</button>') +
+        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="bold" title="Bold selection (Ctrl/Cmd+B)"><strong>B</strong></button>' +
+        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="italic" title="Italic selection (Ctrl/Cmd+I)"><em>I</em></button>' +
+        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="table" title="Insert Markdown table">+ Table</button>' +
+        '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="image" title="Upload image as numbered Figure">+ Image (Figure)</button>' +
       '</div>'
     );
   }
