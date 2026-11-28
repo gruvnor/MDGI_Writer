@@ -330,10 +330,32 @@
     $('btnExport').addEventListener('click', function () {
       openModal(
         'Export Medical Group Instruction',
-        '<p>Export an editable Microsoft Word (<code>.docx</code>) file formatted per HOI 90-2 / DAFMAN 90-161, or print directly from your browser.</p>',
-        '<button type="button" class="btn btn-secondary" id="btnExportPrint">Browser Print / PDF</button>' +
-        '<button type="button" class="btn btn-primary" id="btnExportDocx">Download Word (.docx)</button>'
+        '<p>Choose an export format for your Medical Group Instruction:</p>' +
+        '<ul style="margin:8px 0 0 18px;font-size:13px;color:#4a5b70;">' +
+          '<li><strong>Word (.docx):</strong> Fully formatted HOI 90-2 / DAFMAN 90-161 document with AF/unit emblem, tables, figures, TOC, and running headers.</li>' +
+          '<li><strong>Print / Save as PDF:</strong> Opens your browser print dialog directly from the live formatted pages.</li>' +
+          '<li><strong>Full Markdown (.md):</strong> Clean standalone Markdown with resolved unit names and decimal numbering.</li>' +
+          '<li><strong>JSON (.mdgi.json):</strong> Portable structured draft for re-importing or sharing.</li>' +
+        '</ul>',
+        '<button type="button" class="btn btn-ghost" id="btnExportJson">JSON (.mdgi.json)</button>' +
+        '<button type="button" class="btn btn-ghost" id="btnExportMd">Markdown (.md)</button>' +
+        '<button type="button" class="btn btn-secondary" id="btnExportPrint">Print / PDF</button>' +
+        '<button type="button" class="btn btn-primary" id="btnExportDocx">Word (.docx)</button>'
       );
+      $('btnExportJson').addEventListener('click', function () {
+        var fname = MB.Schema.buildSuggestedFilename(state.doc, 'mdgi.json');
+        MB.Storage.saveJsonDraft(state.doc, fname);
+        closeModal();
+        showToast('Exported ' + fname);
+      });
+      $('btnExportMd').addEventListener('click', function () {
+        var fname = MB.Schema.buildSuggestedFilename(state.doc, 'md');
+        var mdText = MB.Markdown.exportFullMarkdown(state.doc);
+        var blob = new Blob([mdText], { type: 'text/markdown;charset=utf-8' });
+        MB.Storage.triggerBlobDownload(blob, fname);
+        closeModal();
+        showToast('Exported ' + fname);
+      });
       $('btnExportPrint').addEventListener('click', function () {
         closeModal();
         global.print();

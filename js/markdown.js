@@ -139,9 +139,94 @@
     });
   }
 
+  function exportFullMarkdown(doc) {
+    var m = (doc && doc.metadata) || {};
+    var res = MB.Schema && MB.Schema.resolvePlaceholders
+      ? function (s) { return MB.Schema.resolvePlaceholders(s, m); }
+      : function (s) { return String(s || ''); };
+    var fullDesig = MB.Schema.buildFullDesignator(m).toUpperCase();
+    var displayDate = MB.Schema.formatDisplayDate(m.date);
+    var out = [];
+
+    out.push('# ' + fullDesig + ' — ' + (m.title || '').toUpperCase());
+    out.push('');
+    out.push('**' + (m.commandAuthority || 'BY ORDER OF THE COMMANDER').toUpperCase() + '**  ');
+    out.push('**' + (m.parentUnit || '').toUpperCase() + '**  ');
+    out.push('**Date:** ' + displayDate + '  ');
+    out.push('**Category:** ' + (m.category || 'Medical'));
+    out.push('');
+    if (m.complianceMandatory) {
+      out.push('**COMPLIANCE WITH THIS PUBLICATION IS MANDATORY**');
+      out.push('');
+    }
+    out.push('**ACCESSIBILITY:** ' + res(m.accessibility) + '  ');
+    out.push('**RELEASABILITY:** ' + res(m.releasability) + '  ');
+    out.push('**OPR:** ' + res(m.opr) + ' | **Certified by:** ' + res(m.certifiedBy) + '  ');
+    out.push('**Supersedes:** ' + res(m.supersedes));
+    out.push('');
+    out.push([res(m.implementingStatement), res(m.recordsDisposition), res(m.dafForm847)].filter(Boolean).join(' '));
+    out.push('');
+    if (m.summaryOfChanges && m.summaryOfChanges.trim()) {
+      out.push('> **SUMMARY OF CHANGES:** ' + res(m.summaryOfChanges));
+      out.push('');
+    }
+
+    (doc.chapters || []).forEach(function (ch, idx) {
+      var chNum = idx + 1;
+      out.push('---');
+      out.push('');
+      out.push('## Chapter ' + chNum + ' — ' + res(ch.title || '').toUpperCase());
+      out.push('');
+      var blocks = assignChapterNumbers(chNum, parseBlocks(ch.markdown, { autoNumber: true }));
+      blocks.forEach(function (b) {
+        if (b.type === 'heading') {
+          out.push('### ' + res(b.text));
+        } else if (b.type === 'table') {
+          out.push('');
+          out.push('| ' + b.headers.map(res).join(' | ') + ' |');
+          out.push('| ' + b.headers.map(function () { return '---'; }).join(' | ') + ' |');
+          b.rows.forEach(function (r) {
+            out.push('| ' + r.map(res).join(' | ') + ' |');
+          });
+          out.push('');
+        } else if (b.type === 'figure') {
+          out.push('![' + res(b.caption) + '](' + b.src + ')');
+        } else {
+          var indent = '  '.repeat(Math.max(0, (b.level || 1) - 1));
+          out.push(indent + (b.number ? b.number + ' ' : '') + res(b.text));
+        }
+      });
+      out.push('');
+    });
+
+    out.push('**' + res(m.signerName || '').toUpperCase() + '**  ');
+    out.push(res(m.signerTitle || ''));
+    out.push('');
+
+    var a1 = doc.attachment1 || {};
+    out.push('---');
+    out.push('');
+    out.push('## Attachment 1 — ' + (a1.title || 'GLOSSARY OF REFERENCES AND SUPPORTING INFORMATION').toUpperCase());
+    out.push('');
+    out.push(res(a1.markdown || ''));
+    out.push('');
+
+    (doc.attachments || []).forEach(function (att, idx) {
+      out.push('---');
+      out.push('');
+      out.push('## Attachment ' + (idx + 2) + ' — ' + res(att.title || '').toUpperCase());
+      out.push('');
+      out.push(res(att.markdown || ''));
+      out.push('');
+    });
+
+    return out.join('\n');
+  }
+
   MB.Markdown = {
     parseInline: parseInline,
     parseBlocks: parseBlocks,
-    assignChapterNumbers: assignChapterNumbers
+    assignChapterNumbers: assignChapterNumbers,
+    exportFullMarkdown: exportFullMarkdown
   };
 })(window);
