@@ -199,6 +199,23 @@
   }
 
   function bindEvents() {
+    var btnVer = $('btnVersionChangelog');
+    if (btnVer) {
+      if (MB.APP_VERSION) btnVer.textContent = 'v' + MB.APP_VERSION;
+      btnVer.addEventListener('click', function () {
+        var entries = (MB.CHANGELOG || []).map(function (rel) {
+          var lis = (rel.items || []).map(function (it) {
+            return '<li>' + it.replace(/</g, '&lt;') + '</li>';
+          }).join('');
+          return '<div style="margin-bottom:14px;">' +
+            '<div style="font-weight:700;color:#0f2238;margin-bottom:4px;">v' + rel.version + ' <span style="font-weight:400;color:#68788c;font-size:12px;">(' + rel.date + ')</span></div>' +
+            '<ul style="margin:0 0 0 18px;font-size:13px;line-height:1.45;">' + lis + '</ul>' +
+          '</div>';
+        }).join('');
+        openModal('MDGI Builder Changelog (v' + (MB.APP_VERSION || '1.4.0') + ')', entries);
+      });
+    }
+
     $('btnCloseModal').addEventListener('click', closeModal);
     $('modalBackdrop').addEventListener('click', function (e) {
       if (e.target === $('modalBackdrop')) closeModal();

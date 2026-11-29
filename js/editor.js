@@ -24,28 +24,49 @@
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
   }
 
-  function wrapSelection(textarea, marker, placeholder) {
+  function wrapSelection(textarea, marker) {
     var start = textarea.selectionStart || 0;
     var end = textarea.selectionEnd || 0;
     var val = textarea.value;
-    var sel = val.slice(start, end);
     var mLen = marker.length;
-    if (sel) {
-      if (sel.startsWith(marker) && sel.endsWith(marker) && sel.length >= mLen * 2) {
-        var unwrapped = sel.slice(mLen, sel.length - mLen);
-        textarea.value = val.slice(0, start) + unwrapped + val.slice(end);
-        textarea.selectionStart = start;
-        textarea.selectionEnd = start + unwrapped.length;
+
+    // If no text is selected, check if cursor is inside a word; if so, wrap that word.
+    // Otherwise, insert empty markers and place cursor right between them so user can type immediately.
+    if (start === end) {
+      var left = start;
+      var right = end;
+      while (left > 0 && /[A-Za-z0-9_-]/.test(val[left - 1])) left--;
+      while (right < val.length && /[A-Za-z0-9_-]/.test(val[right])) right++;
+      if (right > left) {
+        start = left;
+        end = right;
       } else {
-        textarea.value = val.slice(0, start) + marker + sel + marker + val.slice(end);
-        textarea.selectionStart = start + mLen;
-        textarea.selectionEnd = end + mLen;
+        textarea.value = val.slice(0, start) + marker + marker + val.slice(end);
+        textarea.selectionStart = textarea.selectionEnd = start + mLen;
+        textarea.focus();
+        textarea.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
       }
+    }
+
+    var sel = val.slice(start, end);
+    if (sel.startsWith(marker) && sel.endsWith(marker) && sel.length >= mLen * 2) {
+      var unwrapped = sel.slice(mLen, sel.length - mLen);
+      textarea.value = val.slice(0, start) + unwrapped + val.slice(end);
+      textarea.selectionStart = start;
+      textarea.selectionEnd = start + unwrapped.length;
+    } else if (
+      start >= mLen &&
+      val.slice(start - mLen, start) === marker &&
+      val.slice(end, end + mLen) === marker
+    ) {
+      textarea.value = val.slice(0, start - mLen) + sel + val.slice(end + mLen);
+      textarea.selectionStart = start - mLen;
+      textarea.selectionEnd = end - mLen;
     } else {
-      var text = placeholder || 'text';
-      textarea.value = val.slice(0, start) + marker + text + marker + val.slice(end);
+      textarea.value = val.slice(0, start) + marker + sel + marker + val.slice(end);
       textarea.selectionStart = start + mLen;
-      textarea.selectionEnd = start + mLen + text.length;
+      textarea.selectionEnd = end + mLen;
     }
     textarea.focus();
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -61,13 +82,21 @@
     var block = val.slice(lineStart, lineEnd);
     var lines = block.split('\n');
     var updated = lines.map(function (ln) {
-      if (outdent) {
-        return ln.startsWith('  ') ? ln.slice(2) : (ln.startsWith('\t') ? ln.slice(1) : ln.replace(/^ /, ''));
+      if (!ln.trim()) return ln;
+      var m = ln.match(/^(\s*)(-{1,4})\s*(.*)$/);
+      var curLvl = 1;
+      var content = ln.trim();
+      if (m) {
+        var spaces = m[1].replace(/\t/g, '  ').length;
+        var dashes = m[2].length;
+        curLvl = dashes > 1 ? dashes : (Math.floor(spaces / 2) + 1);
+        curLvl = Math.max(1, Math.min(4, curLvl));
+        content = m[3];
+      } else if (!outdent) {
+        return '- ' + content;
       }
-      // If plain text without a dash, prefix "- "; otherwise add 2 spaces (max 6 spaces = level 4)
-      if (!/^\s*-\s/.test(ln) && ln.trim()) return '- ' + ln.trim();
-      var lead = (ln.match(/^(\s*)/) || ['', ''])[1].length;
-      return lead < 6 ? '  ' + ln : ln;
+      var nextLvl = outdent ? Math.max(1, curLvl - 1) : Math.min(4, curLvl + 1);
+      return '  '.repeat(nextLvl - 1) + '- ' + content;
     }).join('\n');
     textarea.value = val.slice(0, lineStart) + updated + val.slice(lineEnd);
     textarea.selectionStart = lineStart;

@@ -1,0 +1,25 @@
+# Changelog
+
+All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
+
+## v1.4.0 — 2026-11-28
+- Added in-app Changelog modal accessible from the topbar version pill (`v1.4.0`).
+- Fixed Markdown indent/outdent to normalize all levels to consistent 2-space dash bullets (`- `, `  - `, `    - `, `      - `).
+- Improved Bold/Italic at cursor: wraps the word under the cursor or places the cursor directly between `**|**` / `*|**` markers when typing.
+
+## v1.3.0 — 2026-11-27
+- Added drag-and-drop chapter reordering in the left Outline pane.
+- Added Full Markdown (`.md`) and JSON (`.mdgi.json`) export options alongside Word (`.docx`) and Print/PDF.
+- Added DAFMAN 90-161 Table A2.1 Functional Category dropdown, custom unit emblem upload, and Fill Preview zoom.
+- Removed `Instruction` from Page 1 top-right designator and unbolded decimal paragraph numbers.
+
+## v1.2.0 — 2026-11-27
+- Switched Chapters, Attachment 1 (Glossary), and Attachments to Markdown-first authoring with auto-numbered dash levels, pipe tables, and auto-numbered Figures.
+- Added automatic Table of Contents on Page 1 with page numbers and separate pages for Chapters and Attachments.
+
+## v1.1.0 — 2026-11-27
+- Added USAF Seal to top-left of Page 1 (left-justified) and removed header divider lines.
+- Added AI Prompt JSON paste importer and automatic Unit Long/Short Name placeholder replacement.
+
+## v1.0.0 — 2026-11-27
+- Initial offline-first MDGI Builder release based on HOI 90-2 / DAFI 90-160 / DAFMAN 90-161 with live preview, compliance review, and native Word (`.docx`) export.

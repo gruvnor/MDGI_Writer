@@ -1,0 +1,59 @@
+/**
+ * MDGI Builder — Application Version & Monotonic Changelog
+ * Rule: Always increment APP_VERSION on every release/update (never reuse or decrease).
+ */
+(function (global) {
+  'use strict';
+
+  var MB = global.MDGIBuilder = global.MDGIBuilder || {};
+
+  var APP_VERSION = '1.4.0';
+
+  var CHANGELOG = [
+    {
+      version: '1.4.0',
+      date: '2026-11-28',
+      items: [
+        'Added in-app Changelog modal accessible from the topbar version pill (v1.4.0).',
+        'Fixed Markdown indent/outdent to normalize all levels to consistent 2-space dash bullets (-,   -,     -,       -).',
+        'Improved Bold/Italic at cursor: wraps the word under the cursor or places the cursor directly between **|** / *|* markers when typing.'
+      ]
+    },
+    {
+      version: '1.3.0',
+      date: '2026-11-27',
+      items: [
+        'Added drag-and-drop chapter reordering in the left Outline pane.',
+        'Added Full Markdown (.md) and JSON (.mdgi.json) export options alongside Word (.docx) and Print/PDF.',
+        'Added DAFMAN 90-161 Table A2.1 Functional Category dropdown, custom unit emblem upload, and Fill Preview zoom.',
+        'Removed "Instruction" from Page 1 top-right designator and unbolded decimal paragraph numbers.'
+      ]
+    },
+    {
+      version: '1.2.0',
+      date: '2026-11-27',
+      items: [
+        'Switched Chapters, Attachment 1 (Glossary), and Attachments to Markdown-first authoring with auto-numbered dash levels, pipe tables, and auto-numbered Figures.',
+        'Added automatic Table of Contents on Page 1 with page numbers and separate pages for Chapters and Attachments.'
+      ]
+    },
+    {
+      version: '1.1.0',
+      date: '2026-11-27',
+      items: [
+        'Added USAF Seal to top-left of Page 1 (left-justified) and removed header divider lines.',
+        'Added AI Prompt JSON paste importer and automatic Unit Long/Short Name placeholder replacement.'
+      ]
+    },
+    {
+      version: '1.0.0',
+      date: '2026-11-27',
+      items: [
+        'Initial offline-first MDGI Builder release based on HOI 90-2 / DAFI 90-160 / DAFMAN 90-161 with live preview, compliance review, and native Word (.docx) export.'
+      ]
+    }
+  ];
+
+  MB.APP_VERSION = APP_VERSION;
+  MB.CHANGELOG = CHANGELOG;
+})(window);
