@@ -2,6 +2,9 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.0.2 — 2026-12-05
+- Cleaned up repository structure: removed legacy `js/app.js`, stale `dist/`, `.wrangler/`, and unused skill installer metadata.
+
 ## v2.0.1 — 2026-12-05
 - Removed server-side dependencies (`@openuidev/lang-core`) and switched to a pre-bundled standalone IIFE build (`assets/bundle/mdgi-ui.js` & `assets/bundle/mdgi-ui.css`).
 - `index.html` now opens directly over `file://` with zero backend, zero dev server, and zero module CORS issues.

@@ -7,9 +7,16 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.0.1';
+  var APP_VERSION = '2.0.2';
 
   var CHANGELOG = [
+    {
+      version: '2.0.2',
+      date: '2026-12-05',
+      items: [
+        'Cleaned up repository structure: removed legacy js/app.js, stale dist/, .wrangler/, and unused skill installer metadata.'
+      ]
+    },
     {
       version: '2.0.1',
       date: '2026-12-05',
