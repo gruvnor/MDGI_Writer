@@ -2,6 +2,10 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.0.1 — 2026-12-05
+- Removed server-side dependencies (`@openuidev/lang-core`) and switched to a pre-bundled standalone IIFE build (`assets/bundle/mdgi-ui.js` & `assets/bundle/mdgi-ui.css`).
+- `index.html` now opens directly over `file://` with zero backend, zero dev server, and zero module CORS issues.
+
 ## v2.0.0 — 2026-12-05
 - Rebuilt the UI with **OpenUI Lang** (`@openuidev/react-lang` & `@openuidev/react-ui` on React 19 + Vite) using a custom MDGI OpenUI component library and `<Renderer />`.
 - Preserved 100% of the offline-first MDGI engine: `.mdgi.json` drafts, Markdown authoring with consistent dashes, drag-and-drop chapters, DAFMAN 90-161 Table A2.1 dropdown, custom unit emblem, Fill Preview zoom, and Word (`.docx`) / Markdown (`.md`) / JSON / PDF export.

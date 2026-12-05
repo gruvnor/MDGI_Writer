@@ -7,9 +7,17 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.0.0';
+  var APP_VERSION = '2.0.1';
 
   var CHANGELOG = [
+    {
+      version: '2.0.1',
+      date: '2026-12-05',
+      items: [
+        'Removed server-side dependencies (@openuidev/lang-core) and switched to a pre-bundled standalone IIFE build (assets/bundle/mdgi-ui.js & mdgi-ui.css).',
+        'index.html now opens directly over file:// with zero backend, zero dev server, and zero CORS issues.'
+      ]
+    },
     {
       version: '2.0.0',
       date: '2026-12-05',

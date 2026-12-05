@@ -3,27 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MDGI Builder v2.0.0 — OpenUI Lang Edition</title>
+  <title>MDGI Builder v2.0.1 — Standalone OpenUI Lang Edition</title>
+  <link rel="stylesheet" href="./assets/bundle/mdgi-ui.css">
 </head>
 <body>
   <div id="root"></div>
 
-  <!-- Offline MDGI Engine Modules -->
-  <script src="./vendor/jszip.min.js"></script>
-  <script src="./assets/af-seal-data.js"></script>
-  <script src="./js/changelog.js"></script>
-  <script src="./js/schema.js"></script>
-  <script src="./js/markdown.js"></script>
-  <script src="./js/rules.js"></script>
-  <script src="./js/renderer.js"></script>
-  <script src="./js/editor.js"></script>
-  <script src="./js/docx-export.js"></script>
-  <script src="./js/importers.js"></script>
-  <script src="./js/ai-prompt.js"></script>
-  <script src="./js/storage.js"></script>
-  <script src="./js/sample-fixtures.js"></script>
+  <!-- 100% Standalone Offline MDGI Engine (works directly over file:// with zero backend) -->
+  <script defer src="./vendor/jszip.min.js"></script>
+  <script defer src="./assets/af-seal-data.js"></script>
+  <script defer src="./js/changelog.js"></script>
+  <script defer src="./js/schema.js"></script>
+  <script defer src="./js/markdown.js"></script>
+  <script defer src="./js/rules.js"></script>
+  <script defer src="./js/renderer.js"></script>
+  <script defer src="./js/editor.js"></script>
+  <script defer src="./js/docx-export.js"></script>
+  <script defer src="./js/importers.js"></script>
+  <script defer src="./js/ai-prompt.js"></script>
+  <script defer src="./js/storage.js"></script>
+  <script defer src="./js/sample-fixtures.js"></script>
 
-  <!-- React 19 + OpenUI Lang App -->
-  <script type="module" src="/src/main.tsx"></script>
+  <!-- Pre-bundled React 19 + OpenUI Lang UI (IIFE — no server or module CORS required) -->
+  <script defer src="./assets/bundle/mdgi-ui.js"></script>
 </body>
 </html>
