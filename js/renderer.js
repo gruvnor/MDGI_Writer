@@ -102,7 +102,7 @@
       tocEntries.push({ kind: 'chapter', label: 'Chapter ' + chNum + '—' + res(ch.title || '').toUpperCase(), page: pageNum });
       var isLast = idx === chList.length - 1;
       return (
-        '<div class="mdgi-page mdgi-break-page">' +
+        '<div class="mdgi-page mdgi-break-page" data-preview-section="chapter:' + esc(ch.id) + '">' +
           '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
           '<section class="mdgi-chapter">' +
             '<h2 class="mdgi-chapter-title">Chapter ' + chNum + '</h2>' +
@@ -120,7 +120,7 @@
     tocEntries.push({ kind: 'att', label: 'Attachment 1—' + (a1.title || '').toUpperCase(), page: a1Page });
     var a1Blocks = MB.Markdown.parseBlocks(a1.markdown, { autoNumber: false });
     var a1Html =
-      '<div class="mdgi-page mdgi-break-page">' +
+      '<div class="mdgi-page mdgi-break-page" data-preview-section="attachment1">' +
         '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
         '<h2 class="mdgi-att-title">Attachment 1</h2>' +
         '<h3 class="mdgi-att-subtitle">' + esc((a1.title || 'GLOSSARY OF REFERENCES AND SUPPORTING INFORMATION').toUpperCase()) + '</h3>' +
@@ -133,7 +133,7 @@
       tocEntries.push({ kind: 'att', label: 'Attachment ' + (idx + 2) + '—' + res(att.title || '').toUpperCase(), page: attPage });
       var attBlocks = MB.Markdown.parseBlocks(att.markdown, { autoNumber: false });
       return (
-        '<div class="mdgi-page mdgi-break-page">' +
+        '<div class="mdgi-page mdgi-break-page" data-preview-section="attachment:' + esc(att.id) + '">' +
           '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
           '<h2 class="mdgi-att-title">Attachment ' + (idx + 2) + '</h2>' +
           '<h3 class="mdgi-att-subtitle">' + esc(res(att.title || '').toUpperCase()) + '</h3>' +
@@ -163,7 +163,7 @@
       : '';
 
     var page1Html =
-      '<div class="mdgi-page">' +
+      '<div class="mdgi-page" data-preview-section="metadata">' +
         '<div class="mdgi-masthead">' +
           '<div class="mdgi-masthead-left">' +
             '<div class="mdgi-authority">' + esc((m.commandAuthority || 'BY ORDER OF THE COMMANDER').toUpperCase()) + '</div>' +

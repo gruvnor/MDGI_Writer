@@ -173,7 +173,7 @@ const MdgiPreviewPane = defineComponent({
     revision: z.number(),
   }),
   component: ({ props }) => {
-    const { doc, zoom, approxPages, onZoomChange } = useMdgi();
+    const { doc, activeSection, zoom, approxPages, onZoomChange } = useMdgi();
     const scrollRef = useRef<HTMLDivElement>(null);
     const stageRef = useRef<HTMLDivElement>(null);
 
@@ -182,6 +182,16 @@ const MdgiPreviewPane = defineComponent({
         window.MDGIBuilder.Renderer.renderPreview(stageRef.current, doc);
       }
     }, [doc, props.revision]);
+
+    useEffect(() => {
+      if (!stageRef.current || !activeSection) return;
+      const target = stageRef.current.querySelector(
+        `[data-preview-section="${CSS.escape(activeSection)}"]`
+      );
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }, [activeSection]);
 
     useEffect(() => {
       const applyZoom = () => {

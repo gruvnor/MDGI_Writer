@@ -2,6 +2,10 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.0.3 — 2026-12-05
+- Fixed Live Preview scrolling across all pages inside the OpenUI Lang workspace.
+- Clicking any section in the left Outline now smoothly scrolls the Live Preview to that page.
+
 ## v2.0.2 — 2026-12-05
 - Cleaned up repository structure: removed legacy `js/app.js`, stale `dist/`, `.wrangler/`, and unused skill installer metadata.
 

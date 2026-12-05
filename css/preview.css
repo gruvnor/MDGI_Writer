@@ -176,6 +176,41 @@
 /* ==========================================================================
    Live Document Preview (8.5" x 11" Times New Roman DAF Layout)
    ========================================================================== */
+/* Fix flex height chain through OpenUI <Renderer> wrapper so all 3 panes scroll independently */
+.app-shell > div:has(.app-workspace) {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-outline-pane,
+.app-editor-pane,
+.app-preview-pane {
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.outline-scroll,
+.editor-scroll,
+.preview-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: auto;
+}
+
 .mdgi-page {
   width: 8.5in;
   min-height: 11in;

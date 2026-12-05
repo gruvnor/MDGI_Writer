@@ -7,9 +7,17 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.0.2';
+  var APP_VERSION = '2.0.3';
 
   var CHANGELOG = [
+    {
+      version: '2.0.3',
+      date: '2026-12-05',
+      items: [
+        'Fixed Live Preview scrolling across all pages inside the OpenUI Lang workspace.',
+        'Clicking any section in the left Outline now smoothly scrolls the Live Preview to that page.'
+      ]
+    },
     {
       version: '2.0.2',
       date: '2026-12-05',
