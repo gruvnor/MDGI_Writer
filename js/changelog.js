@@ -7,9 +7,17 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '1.4.0';
+  var APP_VERSION = '2.0.0';
 
   var CHANGELOG = [
+    {
+      version: '2.0.0',
+      date: '2026-12-05',
+      items: [
+        'Rebuilt the UI with OpenUI Lang (@openuidev/react-lang & @openuidev/react-ui on React 19 + Vite) using a custom MDGI OpenUI component library and <Renderer />.',
+        'Preserved 100% of the offline-first MDGI engine: .mdgi.json drafts, Markdown authoring with consistent dashes, drag-and-drop chapters, DAFMAN 90-161 Table A2.1 dropdown, custom unit emblem, Fill Preview zoom, and Word (.docx) / Markdown (.md) / JSON / PDF export.'
+      ]
+    },
     {
       version: '1.4.0',
       date: '2026-11-28',

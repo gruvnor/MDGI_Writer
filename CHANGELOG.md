@@ -2,6 +2,10 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.0.0 — 2026-12-05
+- Rebuilt the UI with **OpenUI Lang** (`@openuidev/react-lang` & `@openuidev/react-ui` on React 19 + Vite) using a custom MDGI OpenUI component library and `<Renderer />`.
+- Preserved 100% of the offline-first MDGI engine: `.mdgi.json` drafts, Markdown authoring with consistent dashes, drag-and-drop chapters, DAFMAN 90-161 Table A2.1 dropdown, custom unit emblem, Fill Preview zoom, and Word (`.docx`) / Markdown (`.md`) / JSON / PDF export.
+
 ## v1.4.0 — 2026-11-28
 - Added in-app Changelog modal accessible from the topbar version pill (`v1.4.0`).
 - Fixed Markdown indent/outdent to normalize all levels to consistent 2-space dash bullets (`- `, `  - `, `    - `, `      - `).
