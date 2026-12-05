@@ -2,6 +2,10 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.0.4 — 2026-12-05
+- Locked outer app shell to `100vh` and isolated scrolling inside `.preview-scroll`, `.editor-scroll`, and `.outline-scroll`.
+- Outline clicks now scroll only the Live Preview pane directly without shifting the outer app window.
+
 ## v2.0.3 — 2026-12-05
 - Fixed Live Preview scrolling across all pages inside the OpenUI Lang workspace.
 - Clicking any section in the left Outline now smoothly scrolls the Live Preview to that page.

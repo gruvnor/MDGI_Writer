@@ -176,10 +176,19 @@
 /* ==========================================================================
    Live Document Preview (8.5" x 11" Times New Roman DAF Layout)
    ========================================================================== */
-/* Fix flex height chain through OpenUI <Renderer> wrapper so all 3 panes scroll independently */
-.app-shell > div:has(.app-workspace) {
+/* Lock outer shell to viewport and isolate scrolling inside each of the 3 panes */
+html, body, #root, .app-shell {
+  height: 100vh !important;
+  max-height: 100vh !important;
+  overflow: hidden !important;
+}
+
+.openui-workspace-host,
+.openui-workspace-host > div,
+.openui-workspace-host > div > div {
   flex: 1 1 auto;
   min-height: 0;
+  height: 100%;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -206,9 +215,11 @@
 .editor-scroll,
 .preview-scroll {
   flex: 1 1 auto;
+  height: 0;
   min-height: 0;
-  overflow-y: auto;
+  overflow-y: auto !important;
   overflow-x: auto;
+  overscroll-behavior: contain;
 }
 
 .mdgi-page {

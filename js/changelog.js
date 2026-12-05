@@ -7,9 +7,17 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.0.3';
+  var APP_VERSION = '2.0.4';
 
   var CHANGELOG = [
+    {
+      version: '2.0.4',
+      date: '2026-12-05',
+      items: [
+        'Locked outer app shell to 100vh and isolated scrolling inside .preview-scroll, .editor-scroll, and .outline-scroll.',
+        'Outline clicks now scroll only the Live Preview pane directly without shifting the outer app window.'
+      ]
+    },
     {
       version: '2.0.3',
       date: '2026-12-05',

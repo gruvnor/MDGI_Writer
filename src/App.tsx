@@ -222,7 +222,9 @@ export default function App() {
         </div>
 
         {/* OpenUI Lang Renderer */}
-        <Renderer response={openuiProgram} library={mdgiLibrary} isStreaming={false} />
+        <div className="openui-workspace-host">
+          <Renderer response={openuiProgram} library={mdgiLibrary} isStreaming={false} />
+        </div>
 
         {reviewOpen && (
           <section className="app-review-drawer no-print" aria-label="Review findings">

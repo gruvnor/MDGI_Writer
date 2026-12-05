@@ -184,12 +184,16 @@ const MdgiPreviewPane = defineComponent({
     }, [doc, props.revision]);
 
     useEffect(() => {
-      if (!stageRef.current || !activeSection) return;
+      if (!stageRef.current || !scrollRef.current || !activeSection) return;
       const target = stageRef.current.querySelector(
         `[data-preview-section="${CSS.escape(activeSection)}"]`
-      );
+      ) as HTMLElement | null;
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const scrollBox = scrollRef.current;
+        const boxRect = scrollBox.getBoundingClientRect();
+        const targetRect = target.getBoundingClientRect();
+        const nextTop = scrollBox.scrollTop + (targetRect.top - boxRect.top) - 16;
+        scrollBox.scrollTo({ top: Math.max(0, nextTop), behavior: 'smooth' });
       }
     }, [activeSection]);
 
