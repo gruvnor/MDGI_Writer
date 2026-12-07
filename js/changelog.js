@@ -7,9 +7,24 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.0.4';
+  var APP_VERSION = '2.1.1';
 
   var CHANGELOG = [
+    {
+      version: '2.1.1',
+      date: '2026-12-06',
+      items: [
+        'Updated topbar profile label and Pre-Publication Review heading to "Standard Template".'
+      ]
+    },
+    {
+      version: '2.1.0',
+      date: '2026-12-06',
+      items: [
+        'Removed OpenUI, React, Vite, and Node build toolchain to return to a pure, zero-build, offline HTML/CSS/JS app.',
+        'Preserved all features: independent preview scrolling, Outline-to-Preview page sync, drag-and-drop chapters, Markdown editor with consistent dashes & cursor bold/italic, Table A2.1 dropdown, custom emblem, and Word/MD/JSON/PDF export.'
+      ]
+    },
     {
       version: '2.0.4',
       date: '2026-12-05',

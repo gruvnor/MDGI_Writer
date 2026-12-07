@@ -2,6 +2,13 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.1.1 — 2026-12-06
+- Updated topbar profile label and Pre-Publication Review heading to "Standard Template".
+
+## v2.1.0 — 2026-12-06
+- Removed OpenUI, React, Vite, and Node build toolchain to return to a pure, zero-build, offline HTML/CSS/JS app.
+- Preserved all features: independent preview scrolling, Outline-to-Preview page sync, drag-and-drop chapters, Markdown editor with consistent dashes & cursor bold/italic, Table A2.1 dropdown, custom emblem, and Word/MD/JSON/PDF export.
+
 ## v2.0.4 — 2026-12-05
 - Locked outer app shell to `100vh` and isolated scrolling inside `.preview-scroll`, `.editor-scroll`, and `.outline-scroll`.
 - Outline clicks now scroll only the Live Preview pane directly without shifting the outer app window.
