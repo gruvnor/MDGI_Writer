@@ -215,15 +215,17 @@
 
     var extraAttsXml = '';
     attList.forEach(function (att, idx) {
+      var attNum = idx + 2;
       var attPage = a1Page + 1 + idx;
       mediaState.currentPage = attPage;
-      var attBm = 'bm_att_' + (idx + 2);
-      tocEntries.push({ isSub: false, label: 'Attachment ' + (idx + 2) + '—' + res(att.title || '').toUpperCase(), bm: attBm, page: attPage });
+      var attBm = 'bm_att_' + attNum;
+      tocEntries.push({ isSub: false, label: 'Attachment ' + attNum + '—' + res(att.title || '').toUpperCase(), bm: attBm, page: attPage });
       extraAttsXml += '<w:bookmarkStart w:id="' + (bmId++) + '" w:name="' + attBm + '"/>' +
-        para(run('Attachment ' + (idx + 2), { bold: true, size: 22 }), { align: 'center', pageBreakBefore: true, after: 20 }) +
+        para(run('Attachment ' + attNum, { bold: true, size: 22 }), { align: 'center', pageBreakBefore: true, after: 20 }) +
         '<w:bookmarkEnd w:id="' + (bmId - 1) + '"/>';
       extraAttsXml += para(run(res(att.title || '').toUpperCase(), { bold: true, size: 22 }), { align: 'center', after: 140 });
-      extraAttsXml += renderBlocksXml(MB.Markdown.parseBlocks(att.markdown, { autoNumber: false }), doc, res, mediaState, false);
+      var attBlocks = MB.Markdown.assignChapterNumbers('A' + attNum, MB.Markdown.parseBlocks(att.markdown, { autoNumber: true }));
+      extraAttsXml += renderBlocksXml(attBlocks, doc, res, mediaState, true);
     });
 
     var body = '';

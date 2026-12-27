@@ -7,9 +7,16 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.1.3';
+  var APP_VERSION = '2.1.4';
 
   var CHANGELOG = [
+    {
+      version: '2.1.4',
+      date: '2026-12-27',
+      items: [
+        'Enabled automatic DAF A#.#. paragraph numbering (A2.1., A2.1.1., etc.) for Attachments (Attachment 2+) across Live Preview, Word (.docx) export, and Markdown export.'
+      ]
+    },
     {
       version: '2.1.3',
       date: '2026-12-27',

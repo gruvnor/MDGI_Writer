@@ -2,6 +2,9 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.1.4 — 2026-12-27
+- Enabled automatic DAF `A#.#.` paragraph numbering (`A2.1.`, `A2.1.1.`, etc.) for Attachments (Attachment 2+) across Live Preview, Word (`.docx`) export, and Markdown export.
+
 ## v2.1.3 — 2026-12-27
 - Added drag-and-drop reordering for Attachments (Attachment 2+) in the outline, automatically renumbering attachments across the outline, editor, preview, TOC, and exports.
 

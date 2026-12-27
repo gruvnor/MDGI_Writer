@@ -247,11 +247,12 @@
       var attIdx = (doc.attachments || []).findIndex(function (a) { return a.id === attId; });
       if (attIdx >= 0) {
         var att = doc.attachments[attIdx];
+        var attNum = attIdx + 2;
         renderMarkdownSectionEditor(container, doc, {
-          heading: 'Attachment ' + (attIdx + 2),
+          heading: 'Attachment ' + attNum,
           titleValue: att.title,
           markdownValue: att.markdown,
-          hint: 'Use ## or ### for section headings, and dashes (-, Tab/Shift+Tab) for indented paragraphs, **bold**, *italic*, pipe tables, and images (auto-numbered as Figure X).',
+          hint: 'Use dashes for automatic numbering: "-" = A' + attNum + '.1., "  -" or "--" = A' + attNum + '.1.1., "    -" or "---" = A' + attNum + '.1.1.1. Use ## or ### for section headings, **bold**, *italic*, pipe tables, and figures.',
           showLevels: true,
           showHeading: true,
           canDelete: true,

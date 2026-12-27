@@ -212,11 +212,30 @@
     out.push('');
 
     (doc.attachments || []).forEach(function (att, idx) {
+      var attNum = idx + 2;
       out.push('---');
       out.push('');
-      out.push('## Attachment ' + (idx + 2) + ' — ' + res(att.title || '').toUpperCase());
+      out.push('## Attachment ' + attNum + ' — ' + res(att.title || '').toUpperCase());
       out.push('');
-      out.push(res(att.markdown || ''));
+      var attBlocks = assignChapterNumbers('A' + attNum, parseBlocks(att.markdown, { autoNumber: true }));
+      attBlocks.forEach(function (b) {
+        if (b.type === 'heading') {
+          out.push('## ' + res(b.text));
+        } else if (b.type === 'table') {
+          out.push('');
+          out.push('| ' + b.headers.map(res).join(' | ') + ' |');
+          out.push('| ' + b.headers.map(function () { return '---'; }).join(' | ') + ' |');
+          b.rows.forEach(function (r) {
+            out.push('| ' + r.map(res).join(' | ') + ' |');
+          });
+          out.push('');
+        } else if (b.type === 'figure') {
+          out.push('![' + res(b.caption) + '](' + b.src + ')');
+        } else {
+          var indent = '  '.repeat(Math.max(0, (b.level || 1) - 1));
+          out.push(indent + (b.number ? b.number + ' ' : '') + res(b.text));
+        }
+      });
       out.push('');
     });
 

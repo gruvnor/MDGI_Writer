@@ -128,16 +128,17 @@
       '</div>';
 
     var extraAttsHtml = attList.map(function (att, idx) {
+      var attNum = idx + 2;
       var attPage = a1Page + 1 + idx;
       figState.currentPage = attPage;
-      tocEntries.push({ kind: 'att', label: 'Attachment ' + (idx + 2) + '—' + res(att.title || '').toUpperCase(), page: attPage });
-      var attBlocks = MB.Markdown.parseBlocks(att.markdown, { autoNumber: false });
+      tocEntries.push({ kind: 'att', label: 'Attachment ' + attNum + '—' + res(att.title || '').toUpperCase(), page: attPage });
+      var attBlocks = MB.Markdown.assignChapterNumbers('A' + attNum, MB.Markdown.parseBlocks(att.markdown, { autoNumber: true }));
       return (
         '<div class="mdgi-page mdgi-break-page" data-preview-section="attachment:' + esc(att.id) + '">' +
           '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
-          '<h2 class="mdgi-att-title">Attachment ' + (idx + 2) + '</h2>' +
+          '<h2 class="mdgi-att-title">Attachment ' + attNum + '</h2>' +
           '<h3 class="mdgi-att-subtitle">' + esc(res(att.title || '').toUpperCase()) + '</h3>' +
-          renderBlocksHtml(attBlocks, doc, res, figState, false) +
+          renderBlocksHtml(attBlocks, doc, res, figState, true) +
         '</div>'
       );
     }).join('');

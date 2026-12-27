@@ -17,7 +17,7 @@
   }
 
   function stripLeadingNumber(str) {
-    return String(str == null ? '' : str).replace(/^\s*\d+(?:\.\d+)*\.?\s+/, '');
+    return String(str == null ? '' : str).replace(/^\s*A?\d+(?:\.\d+)*\.?\s+/, '');
   }
 
   function isPlaceholderVal(val) {
