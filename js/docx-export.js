@@ -293,7 +293,7 @@
     body += para(run(res(m.signerTitle || ''), { size: 22 }), { indentLeft: 4600, after: 120 });
     body += a1Xml + extraAttsXml;
 
-    var sectPr = '<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:footerReference w:type="default" r:id="rId2"/>' +
+    var sectPr = '<w:sectPr><w:headerReference w:type="default" r:id="rId1"/><w:headerReference w:type="even" r:id="rId5"/>' +
       '<w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1224" w:bottom="1080" w:left="1224" w:header="540" w:footer="540" w:gutter="0"/><w:titlePg/></w:sectPr>';
 
     if (hasSeal) zip.file('word/media/af-seal.' + sealExt, sealBase64, { base64: true });
@@ -314,7 +314,7 @@
         (hasJpeg ? '<Default Extension="jpeg" ContentType="image/jpeg"/>' : '') +
         '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>' +
         '<Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' +
-        '<Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>' +
+        '<Override PartName="/word/header2.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/>' +
         '<Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/>' +
       '</Types>'
     );
@@ -330,16 +330,18 @@
       '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
       '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
         '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/>' +
-        '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>' +
+        '<Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header2.xml"/>' +
         '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
         (hasSeal ? '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/af-seal.' + sealExt + '"/>' : '') +
         relsExtra +
       '</Relationships>'
     );
 
-    zip.file('word/settings.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:updateFields w:val="true"/></w:settings>');
-    zip.file('word/header1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="9792"/></w:tabs></w:pPr>' + run(shortDesig, { size: 19 }) + '<w:r><w:tab/></w:r>' + run(displayDate, { size: 19 }) + '</w:p></w:hdr>');
-    zip.file('word/footer1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:jc w:val="center"/></w:pPr>' + fieldRun('PAGE', 19) + '</w:p></w:ftr>');
+    zip.file('word/settings.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:evenAndOddHeaders/><w:updateFields w:val="true"/></w:settings>');
+    // Odd pages (3, 5, ...): short designator + date left, page number right
+    zip.file('word/header1.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="9792"/></w:tabs></w:pPr>' + run(shortDesig + '   ' + displayDate, { size: 19 }) + '<w:r><w:tab/></w:r>' + fieldRun('PAGE', 19) + '</w:p></w:hdr>');
+    // Even pages (2, 4, ...): page number left, short designator + date right
+    zip.file('word/header2.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:pPr><w:tabs><w:tab w:val="right" w:pos="9792"/></w:tabs></w:pPr>' + fieldRun('PAGE', 19) + '<w:r><w:tab/></w:r>' + run(shortDesig + '   ' + displayDate, { size: 19 }) + '</w:p></w:hdr>');
     zip.file('word/document.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body + sectPr + '</w:body></w:document>');
 
     return zip;

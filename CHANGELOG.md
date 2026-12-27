@@ -2,6 +2,9 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.1.5 — 2026-12-27
+- Updated running headers starting on Page 2 to alternating even/odd DAF mirror headers (even pages: page number left, short designator & date right; odd pages: reversed) in both Live Preview and Word (`.docx`) export.
+
 ## v2.1.4 — 2026-12-27
 - Enabled automatic DAF `A#.#.` paragraph numbering (`A2.1.`, `A2.1.1.`, etc.) for Attachments (Attachment 2+) across Live Preview, Word (`.docx`) export, and Markdown export.
 

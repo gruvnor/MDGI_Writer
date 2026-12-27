@@ -7,9 +7,16 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.1.4';
+  var APP_VERSION = '2.1.5';
 
   var CHANGELOG = [
+    {
+      version: '2.1.5',
+      date: '2026-12-27',
+      items: [
+        'Updated running headers starting on Page 2 to alternating even/odd DAF mirror headers (even pages: page number left, short designator & date right; odd pages: reversed) in both Live Preview and Word (.docx) export.'
+      ]
+    },
     {
       version: '2.1.4',
       date: '2026-12-27',

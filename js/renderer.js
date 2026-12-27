@@ -92,6 +92,14 @@
         '<div class="mdgi-sig-title">' + esc(res(m.signerTitle)) + '</div>' +
       '</div>';
 
+    function runningHeaderHtml(pageNum) {
+      var pubInfo = esc(shortDesig) + '&nbsp;&nbsp;&nbsp;' + esc(displayDate);
+      if (pageNum % 2 === 0) {
+        return '<div class="mdgi-running-header"><span>' + pageNum + '</span><span>' + pubInfo + '</span></div>';
+      }
+      return '<div class="mdgi-running-header"><span>' + pubInfo + '</span><span>' + pageNum + '</span></div>';
+    }
+
     var tocEntries = [];
 
     var chaptersHtml = chList.map(function (ch, idx) {
@@ -103,7 +111,7 @@
       var isLast = idx === chList.length - 1;
       return (
         '<div class="mdgi-page mdgi-break-page" data-preview-section="chapter:' + esc(ch.id) + '">' +
-          '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
+          runningHeaderHtml(pageNum) +
           '<section class="mdgi-chapter">' +
             '<h2 class="mdgi-chapter-title">Chapter ' + chNum + '</h2>' +
             '<h3 class="mdgi-chapter-subtitle">' + esc(res(ch.title || '').toUpperCase()) + '</h3>' +
@@ -121,7 +129,7 @@
     var a1Blocks = MB.Markdown.parseBlocks(a1.markdown, { autoNumber: false });
     var a1Html =
       '<div class="mdgi-page mdgi-break-page" data-preview-section="attachment1">' +
-        '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
+        runningHeaderHtml(a1Page) +
         '<h2 class="mdgi-att-title">Attachment 1</h2>' +
         '<h3 class="mdgi-att-subtitle">' + esc((a1.title || 'GLOSSARY OF REFERENCES AND SUPPORTING INFORMATION').toUpperCase()) + '</h3>' +
         renderBlocksHtml(a1Blocks, doc, res, figState, false) +
@@ -135,7 +143,7 @@
       var attBlocks = MB.Markdown.assignChapterNumbers('A' + attNum, MB.Markdown.parseBlocks(att.markdown, { autoNumber: true }));
       return (
         '<div class="mdgi-page mdgi-break-page" data-preview-section="attachment:' + esc(att.id) + '">' +
-          '<div class="mdgi-running-header"><span>' + esc(shortDesig) + '</span><span>' + esc(displayDate) + '</span></div>' +
+          runningHeaderHtml(attPage) +
           '<h2 class="mdgi-att-title">Attachment ' + attNum + '</h2>' +
           '<h3 class="mdgi-att-subtitle">' + esc(res(att.title || '').toUpperCase()) + '</h3>' +
           renderBlocksHtml(attBlocks, doc, res, figState, true) +
