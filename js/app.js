@@ -77,8 +77,13 @@
     nav.innerHTML = items.map(function (it) {
       var active = state.activeSection === it.id ? ' is-active' : '';
       var isChapter = it.id.indexOf('chapter:') === 0;
-      var dragAttrs = isChapter ? ' draggable="true" data-ch-id="' + it.id.slice('chapter:'.length) + '"' : '';
-      var handle = isChapter ? '<span class="outline-drag-handle" title="Drag to reorder chapter">&#8942;&#8942;</span>' : '';
+      var isAttachment = it.id.indexOf('attachment:') === 0;
+      var dragAttrs = isChapter
+        ? ' draggable="true" data-ch-id="' + it.id.slice('chapter:'.length) + '"'
+        : (isAttachment ? ' draggable="true" data-att-id="' + it.id.slice('attachment:'.length) + '"' : '');
+      var handle = isChapter
+        ? '<span class="outline-drag-handle" title="Drag to reorder chapter">&#8942;&#8942;</span>'
+        : (isAttachment ? '<span class="outline-drag-handle" title="Drag to reorder attachment">&#8942;&#8942;</span>' : '');
       return '<button type="button" class="outline-item' + active + '" data-sec="' + it.id + '"' + dragAttrs + '>' + handle + it.label.replace(/</g, '&lt;') + '</button>';
     }).join('') +
       '<div style="padding:8px 10px;"><button type="button" class="btn btn-ghost btn-xs" id="btnAddAttachmentQuick">+ Add Attachment</button></div>';
@@ -121,6 +126,50 @@
       });
       btn.addEventListener('dragend', function () {
         draggedChId = null;
+        nav.querySelectorAll('.outline-item').forEach(function (el) {
+          el.classList.remove('is-dragging', 'is-drag-over');
+        });
+      });
+    });
+
+    var draggedAttId = null;
+    nav.querySelectorAll('[data-att-id]').forEach(function (btn) {
+      btn.addEventListener('dragstart', function (e) {
+        draggedAttId = btn.getAttribute('data-att-id');
+        btn.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', draggedAttId);
+        }
+      });
+      btn.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        if (draggedAttId && draggedAttId !== btn.getAttribute('data-att-id')) {
+          btn.classList.add('is-drag-over');
+        }
+      });
+      btn.addEventListener('dragleave', function () {
+        btn.classList.remove('is-drag-over');
+      });
+      btn.addEventListener('drop', function (e) {
+        e.preventDefault();
+        btn.classList.remove('is-drag-over');
+        var targetId = btn.getAttribute('data-att-id');
+        if (!draggedAttId || draggedAttId === targetId) return;
+        var list = state.doc.attachments || [];
+        var fromIdx = list.findIndex(function (a) { return a.id === draggedAttId; });
+        var toIdx = list.findIndex(function (a) { return a.id === targetId; });
+        if (fromIdx < 0 || toIdx < 0) return;
+        var moved = list.splice(fromIdx, 1)[0];
+        list.splice(toIdx, 0, moved);
+        onDocChanged();
+        if (state.activeSection.indexOf('attachment:') === 0) {
+          MB.Editor.renderEditor($('editorMain'), state.doc, state.activeSection, onDocChanged, selectSection);
+        }
+        showToast('Reordered attachments.');
+      });
+      btn.addEventListener('dragend', function () {
+        draggedAttId = null;
         nav.querySelectorAll('.outline-item').forEach(function (el) {
           el.classList.remove('is-dragging', 'is-drag-over');
         });

@@ -7,9 +7,16 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.1.2';
+  var APP_VERSION = '2.1.3';
 
   var CHANGELOG = [
+    {
+      version: '2.1.3',
+      date: '2026-12-27',
+      items: [
+        'Added drag-and-drop reordering for Attachments (Attachment 2+) in the outline, automatically renumbering attachments across the outline, editor, preview, TOC, and exports.'
+      ]
+    },
     {
       version: '2.1.2',
       date: '2026-12-27',
