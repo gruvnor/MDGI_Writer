@@ -54,7 +54,7 @@
           '<figcaption class="mdgi-figure-caption">' + esc(figLabel) + '</figcaption>' +
         '</figure>';
       }
-      var indentClass = isNumbered ? ('mdgi-lvl-' + (b.level || 1)) : 'mdgi-att-item';
+      var indentClass = 'mdgi-lvl-' + (b.level || 1);
       var numPrefix = isNumbered && b.number ? '<span class="mdgi-para-num">' + esc(b.number) + '</span> ' : '';
       return '<p class="mdgi-para ' + indentClass + '">' + numPrefix + renderInlineHtml(b.text, res) + '</p>';
     }).join('');

@@ -104,7 +104,7 @@
     var out = '';
     blocks.forEach(function (b) {
       if (b.type === 'heading') {
-        out += para(inlineRuns(b.text, res, 21), { before: 100, after: 40 });
+        out += para(run(res(b.text), { bold: true, size: 21 }), { before: 100, after: 40 });
       } else if (b.type === 'table') {
         out += renderTableXml(b, res);
       } else if (b.type === 'figure') {
@@ -129,10 +129,10 @@
         }
         out += para(run(figLabel, { bold: true, size: 20 }), { align: 'center', after: 120 });
       } else {
-        var indent = isNumbered ? (((b.level || 1) - 1) * 360) : 280;
+        var indent = ((b.level || 1) - 1) * 360;
         var runs = isNumbered && b.number ? run(b.number + ' ', { bold: false, size: 22 }) : '';
-        runs += inlineRuns(b.text, res, isNumbered ? 22 : 21);
-        out += para(runs, { indentLeft: indent, after: isNumbered ? 100 : 40 });
+        runs += inlineRuns(b.text, res, 22);
+        out += para(runs, { indentLeft: indent, after: 100 });
       }
     });
     return out;

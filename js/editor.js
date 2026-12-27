@@ -83,6 +83,7 @@
     var lines = block.split('\n');
     var updated = lines.map(function (ln) {
       if (!ln.trim()) return ln;
+      if (/^#{1,4}\s+/.test(ln.trim())) return ln;
       var m = ln.match(/^(\s*)(-{1,4})\s*(.*)$/);
       var curLvl = 1;
       var content = ln.trim();
@@ -150,7 +151,7 @@
         if (kind === 'l1') insertAtCursor(textarea, '\n- **Heading.** ');
         else if (kind === 'indent') indentSelectedLines(textarea, false);
         else if (kind === 'outdent') indentSelectedLines(textarea, true);
-        else if (kind === 'heading') insertAtCursor(textarea, '\n### ');
+        else if (kind === 'heading') insertAtCursor(textarea, '\n## ');
         else if (kind === 'bold') wrapSelection(textarea, '**', 'bold text');
         else if (kind === 'italic') wrapSelection(textarea, '*', 'italic text');
         else if (kind === 'table') {
@@ -179,14 +180,17 @@
     });
   }
 
-  function toolbarHtml(showLevels) {
+  function toolbarHtml(showLevels, showHeading) {
     return (
       '<div class="md-toolbar">' +
         (showLevels
-          ? '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l1" title="Add numbered paragraph (-)">+ Para</button>' +
+          ? '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="l1" title="Add paragraph (-)">+ Para</button>' +
             '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="indent" title="Indent level (Tab)">&#8594; Indent</button>' +
             '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="outdent" title="Outdent level (Shift+Tab)">&#8592; Outdent</button>'
-          : '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="heading" title="Add section heading (###)">H3</button>') +
+          : '') +
+        (showHeading
+          ? '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="heading" title="Add section heading (##)">H2</button>'
+          : '') +
         '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="bold" title="Bold selection (Ctrl/Cmd+B)"><strong>B</strong></button>' +
         '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="italic" title="Italic selection (Ctrl/Cmd+I)"><em>I</em></button>' +
         '<button type="button" class="btn btn-ghost btn-xs" data-md-insert="table" title="Insert Markdown table">+ Table</button>' +
@@ -208,8 +212,9 @@
         heading: 'Attachment 1 — Glossary of References & Supporting Information',
         titleValue: doc.attachment1.title,
         markdownValue: doc.attachment1.markdown,
-        hint: 'Use ### References, ### Prescribed Forms, ### Adopted Forms, ### Abbreviations and Acronyms, and ### Terms with dash bullets (-).',
-        showLevels: false,
+        hint: 'Use ## or ### for section headings, and dashes (-, Tab/Shift+Tab) for indented paragraphs, **bold**, *italic*, tables, and figures.',
+        showLevels: true,
+        showHeading: true,
         onTitle: function (v) { doc.attachment1.title = v; onChange(); },
         onMarkdown: function (v) { doc.attachment1.markdown = v; onChange(); }
       }, onChange);
@@ -246,8 +251,9 @@
           heading: 'Attachment ' + (attIdx + 2),
           titleValue: att.title,
           markdownValue: att.markdown,
-          hint: 'Author in Markdown: headings (###), dash lists (-), **bold**, *italic*, pipe tables, and images (auto-numbered as Figure X).',
-          showLevels: false,
+          hint: 'Use ## or ### for section headings, and dashes (-, Tab/Shift+Tab) for indented paragraphs, **bold**, *italic*, pipe tables, and images (auto-numbered as Figure X).',
+          showLevels: true,
+          showHeading: true,
           canDelete: true,
           deleteLabel: 'Delete Attachment',
           onTitle: function (v) { att.title = v; onChange(); },
@@ -273,7 +279,7 @@
           '<input type="text" id="secTitleInput" value="' + esc(cfg.titleValue) + '">' +
         '</div>' +
         '<div class="md-hint">' + esc(cfg.hint) + '</div>' +
-        toolbarHtml(cfg.showLevels) +
+        toolbarHtml(cfg.showLevels, cfg.showHeading) +
         '<textarea id="secMarkdownInput" class="md-editor-area" rows="18" spellcheck="true">' + esc(cfg.markdownValue) + '</textarea>' +
       '</div>';
 
