@@ -2,6 +2,9 @@
 
 All notable changes to **MDGI Builder** (`MDGI_Writer`) are documented here. Version numbers always increment monotonically.
 
+## v2.1.2 — 2026-12-27
+- Matched Attachment formatting, toolbar controls (+ Para, Indent/Outdent), 4-level indentation, and Word (.docx) export styling to Chapters while keeping `##` / `###` section header support.
+
 ## v2.1.1 — 2026-12-06
 - Updated topbar profile label and Pre-Publication Review heading to "Standard Template".
 

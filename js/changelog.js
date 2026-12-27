@@ -7,9 +7,16 @@
 
   var MB = global.MDGIBuilder = global.MDGIBuilder || {};
 
-  var APP_VERSION = '2.1.1';
+  var APP_VERSION = '2.1.2';
 
   var CHANGELOG = [
+    {
+      version: '2.1.2',
+      date: '2026-12-27',
+      items: [
+        'Matched Attachment formatting, toolbar controls (+ Para, Indent/Outdent), 4-level indentation, and Word (.docx) export styling to Chapters while keeping ## / ### section header support.'
+      ]
+    },
     {
       version: '2.1.1',
       date: '2026-12-06',
